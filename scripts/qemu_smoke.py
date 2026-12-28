@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import re
 import select
 import shutil
 import socket
@@ -101,7 +102,7 @@ def main() -> int:
             "-drive",
             f"file={iso},media=cdrom,readonly=on",
             "-boot",
-            "menu=on",
+            "order=d,menu=on",
         ]
     else:
         args += ["-cdrom", str(iso), "-boot", "order=d,menu=on"]
@@ -143,22 +144,28 @@ def main() -> int:
 
         deadline = time.time() + int(os.environ.get("WINLY_SMOKE_TIMEOUT", "780"))
         boot_seen = False
-        authenticated = False
         last_enter = 0.0
         last_keepalive = time.time()
-        shell_ready_at: float | None = None
-        checks_sent = False
+        login_seen_at: float | None = None
+        nudged = False
+        stage = "boot"
+        stage_at = time.time()
+        attempts = 0
+        initial_end_count = 0
+        checks_text = ""
         checks_done = False
-        check_text = ""
+        ok = False
         commands = (
             "export TERM=linux; echo '===WINLY-SMOKE==='; "
             "echo SDDM=$(systemctl is-active sddm 2>&1); "
             "echo SHELL_PROCS=$(pgrep -fc '/opt/winly-shell/electron' 2>/dev/null || echo 0); "
+            "echo SESSION=$(pgrep -fa 'winly-session' | head -n 1 | cut -c1-140); "
             "echo HUB=$(which winly-hub); "
             "echo X11=$(ls /tmp/.X11-unix 2>/dev/null | tr '\\n' ','); "
             "echo WM=$(DISPLAY=:0 xprop -root _NET_SUPPORTING_WM_CHECK 2>/dev/null | head -n1); "
             "echo WINS=$(DISPLAY=:0 wmctrl -l 2>/dev/null | wc -l); "
             "echo OOBE_MARKER=$(test -f /home/winly/.config/winly/oobe-done && echo yes || echo no); "
+            "echo JOURNAL=$(journalctl -b -p err --no-pager 2>/dev/null | tail -n 8 | tr '\\n' '|'); "
             "echo '===WINLY-SMOKE-END==='\n"
         )
         while time.time() < deadline:
@@ -186,37 +193,84 @@ def main() -> int:
                     serial_log.flush()
                 # Drain QEMU monitor output only.
             joined = b"".join(chunks).decode("utf-8", "replace")
-            if joined:
-                low = joined.lower()
-                if any(token in low for token in ("linux version", "systemd[1]", "debian", "winly login", "root@winly")):
-                    boot_seen = True
-                if "root@winly" in joined or ("winly login:" in low and not authenticated):
-                    authenticated = True
             text_all = transcript.decode("utf-8", "replace")
-            if not authenticated and ("winly login:" in text_all.lower() or "root@winly" in text_all):
-                authenticated = True
-            if authenticated and shell_ready_at is None:
-                time.sleep(2)
+            low_all = text_all.lower()
+            if not boot_seen and any(token in low_all for token in ("linux version", "systemd[1]", "winly login", "root@winly")):
+                boot_seen = True
+                print(f">>> [{mode}] kernel/userspace output seen ({now - started:.0f}s)", flush=True)
+            if login_seen_at is None and "winly login:" in low_all:
+                login_seen_at = now
+                print(f">>> [{mode}] getty auto-login prompt seen ({now - started:.0f}s)", flush=True)
+            if login_seen_at is not None and stage == "boot" and not nudged and now - login_seen_at > 4:
                 send_shell("")
-                shell_ready_at = now
-                print(f">>> [{mode}] serial root shell is ready ({now - started:.0f}s after QEMU start)", flush=True)
-            if shell_ready_at is not None and not checks_sent and now - shell_ready_at > 60:
+                nudged = True
+
+            if stage == "boot" and re.search(r"root@winly:[^\r\n]*#", text_all):
+                stage = "stty"
+                stage_at = now
+                send_shell("stty -echo")
+                print(f">>> [{mode}] serial root shell prompt is ready ({now - started:.0f}s after QEMU start)", flush=True)
+
+            if stage == "stty" and now - stage_at >= 1.5:
+                initial_end_count = text_all.count("===WINLY-SMOKE-END===")
                 send_shell(commands)
-                checks_sent = True
-                send_time = now
-                print(f">>> [{mode}] smoke checks sent", flush=True)
-            if checks_sent and "WINLY-SMOKE-END" in transcript.decode("utf-8", "replace"):
-                checks_done = True
-                break
-            if checks_sent and now - send_time > 35:
-                checks_done = True
-                break
+                attempts += 1
+                stage = "checks"
+                stage_at = now
+                print(f">>> [{mode}] smoke checks sent (attempt {attempts})", flush=True)
+
+            if stage == "checks":
+                end_count = text_all.count("===WINLY-SMOKE-END===")
+                if end_count > initial_end_count and "===WINLY-SMOKE===" in text_all and "\nSDDM=" in text_all.rsplit("===WINLY-SMOKE===", 1)[1]:
+                    block = text_all.rsplit("===WINLY-SMOKE===", 1)[1].split("===WINLY-SMOKE-END===", 1)[0]
+                    checks_text = block
+                    sddm_ok = "SDDM=active" in block
+                    procs = 0
+                    for line in block.splitlines():
+                        stripped = line.strip()
+                        if stripped.startswith("SHELL_PROCS="):
+                            try:
+                                procs = int(stripped.split("=", 1)[1].strip())
+                            except ValueError:
+                                procs = 0
+                    hub_ok_attempt = "HUB=/usr/bin/winly-hub" in block
+                    if sddm_ok and procs >= 1 and hub_ok_attempt:
+                        ok = True
+                        checks_done = True
+                        print(f">>> [{mode}] smoke checks passed on attempt {attempts}", flush=True)
+                        break
+                    print(
+                        f">>> [{mode}] attempt {attempts}: sddm={sddm_ok} shell_procs={procs} hub={hub_ok_attempt}",
+                        flush=True,
+                    )
+                    if attempts < 4 and now - stage_at < 30:
+                        time.sleep(8)
+                        initial_end_count = text_all.count("===WINLY-SMOKE-END===")
+                        send_shell(commands)
+                        attempts += 1
+                        stage_at = time.time()
+                        print(f">>> [{mode}] smoke checks resent (attempt {attempts})", flush=True)
+                    else:
+                        checks_done = True
+                        break
+                elif now - stage_at > 45:
+                    print(f">>> [{mode}] attempt {attempts}: no smoke response within 45s", flush=True)
+                    if attempts < 4:
+                        initial_end_count = text_all.count("===WINLY-SMOKE-END===")
+                        send_shell(commands)
+                        attempts += 1
+                        stage_at = now
+                        print(f">>> [{mode}] smoke checks resent after timeout (attempt {attempts})", flush=True)
+                    else:
+                        checks_done = True
+                        break
+
             # Press Enter on the firmware/bootloader menu until the kernel is booting.
             if not boot_seen and now - last_enter > 5:
                 monitor_cmd("sendkey ret")
                 last_enter = now
-            if not boot_seen and now - last_keepalive > 25:
-                print(f">>> [{mode}] waiting for boot ({now - started:.0f}s)", flush=True)
+            if stage == "boot" and now - last_keepalive > 25:
+                print(f">>> [{mode}] waiting for serial root shell ({now - started:.0f}s, boot_seen={boot_seen})", flush=True)
                 last_keepalive = now
 
         text = transcript.decode("utf-8", "replace")
@@ -230,26 +284,16 @@ def main() -> int:
         print("----- serial tail -----")
         print(tail)
         print("----- end serial tail -----")
-        checks_text = ""
-        if "===WINLY-SMOKE===" in text:
-            checks_text = text.split("===WINLY-SMOKE===", 1)[1].split("===WINLY-SMOKE-END===", 1)[0]
+        if not checks_text and "===WINLY-SMOKE===" in text:
+            checks_text = text.rsplit("===WINLY-SMOKE===", 1)[1].split("===WINLY-SMOKE-END===", 1)[0]
+        if checks_text:
             print("----- smoke checks -----")
             print(checks_text)
             print("----- end smoke checks -----")
-        sddm = "SDDM=active" in checks_text
-        shell_procs = 0
-        for line in checks_text.splitlines():
-            if line.strip().startswith("SHELL_PROCS="):
-                try:
-                    shell_procs = int(line.strip().split("=", 1)[1].strip())
-                except ValueError:
-                    shell_procs = 0
-        hub_ok = "HUB=/usr/bin/winly-hub" in checks_text
-        ok = checks_done and sddm and shell_procs >= 1 and hub_ok
-        print(f">>> [{mode}] RESULT: sddm={sddm} shell_procs={shell_procs} hub={hub_ok} checks_done={checks_done}")
+        print(f">>> [{mode}] RESULT: ok={ok} checks_done={checks_done} attempts={attempts}")
         if not ok:
             # Print late serial output to help debugging.
-            print(text[-2500:])
+            print(text[-5000:])
             return 1
         try:
             send_shell("poweroff")
