@@ -63,6 +63,8 @@ def main() -> int:
     screenshot_path = tmp / f"winly-{mode}.ppm"
     qemu_log_path = tmp / "qemu.log"
 
+    serial_chardev = f"socket,id=winly_serial,path={serial_path},server=on,wait=off"
+    monitor_chardev = f"socket,id=winly_monitor,path={monitor_path},server=on,wait=off"
     args = [
         qemu,
         "-accel",
@@ -77,10 +79,10 @@ def main() -> int:
         "none",
         "-vga",
         "qxl",
-        "-serial",
-        f"unix:{serial_path},server=on,wait=off",
-        "-monitor",
-        f"unix:{monitor_path},server=on,wait=off",
+        "-chardev", serial_chardev,
+        "-serial", "chardev:winly_serial",
+        "-chardev", monitor_chardev,
+        "-monitor", "chardev:winly_monitor",
         "-nic",
         "user,model=e1000",
         "-no-reboot",
@@ -113,7 +115,17 @@ def main() -> int:
     monitor: socket.socket | None = None
     transcript = bytearray()
     try:
-        serial = wait_socket(serial_path, proc, 30)
+        try:
+            serial = wait_socket(serial_path, proc, 30)
+        except Exception as exc:
+            qemu_log.flush()
+            diagnostic = qemu_log_path.read_text(encoding="utf-8", errors="replace") if qemu_log_path.exists() else ""
+            serial_diag = serial_log_path.read_text(encoding="utf-8", errors="replace") if serial_log_path.exists() else ""
+            print(f"!!! [{mode}] QEMU failed before serial socket: {exc}", flush=True)
+            print("!!! qemu stderr/stdout:\n" + diagnostic[-4000:], flush=True)
+            if serial_diag:
+                print("!!! partial serial:\n" + serial_diag[-3000:], flush=True)
+            raise
         monitor = wait_socket(monitor_path, proc, 30)
         serial.setblocking(False)
         monitor.setblocking(False)

@@ -30,8 +30,10 @@ jobs:
       - name: Restore toolchain cache
         uses: actions/cache/restore@v4
         with:
-          path: .ci-cache
-          key: winly-trixie-rust1.101-node26.15.1-pnpm11.28.5-v2
+          path: |
+            .ci-cache
+            apps/hub/src-tauri/target
+          key: winly-trixie-rust1.101-node26.15.1-pnpm11.28.5-v3
           restore-keys: winly-trixie-
 
       - name: Build .deb packages and ISO in Debian 13 container
@@ -57,8 +59,10 @@ jobs:
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: .ci-cache
-          key: winly-trixie-rust1.101-node26.15.1-pnpm11.28.5-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            .ci-cache
+            apps/hub/src-tauri/target
+          key: winly-trixie-rust1.101-node26.15.1-pnpm11.28.5-v3-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Install cosign
         if: startsWith(github.ref, 'refs/tags/v')

@@ -22,7 +22,7 @@ apt-get install -y --no-install-recommends \
     qt6-base-dev qt6-base-dev-tools libkdecorations3-dev libkf6coreaddons-dev extra-cmake-modules \
     dpkg-dev fakeroot debhelper rsync squashfs-tools xorriso live-build debootstrap debian-archive-keyring \
     syslinux-common syslinux-efi isolinux grub-pc-bin grub-efi-amd64-bin grub-efi-amd64-signed shim-signed \
-    mtools dosfstools qemu-system-x86 qemu-utils ovmf genisoimage cpio zip unzip aria2 fonts-dejavu-core unifont
+    mtools dosfstools qemu-system-x86 qemu-system-modules-spice qemu-system-modules-opengl qemu-utils ovmf genisoimage cpio zip unzip aria2 fonts-dejavu-core unifont
 
 echo ">>> Installing Node.js 26.15.1 and pnpm 11.28.5"
 if [ ! -x /cache/node/bin/node ]; then
