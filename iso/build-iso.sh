@@ -47,7 +47,7 @@ lb config noauto \
     --iso-preparer "Winly Project" \
     --iso-publisher "Winly Project" \
     --iso-volume "WINLY_13_8_AMD64" \
-    --bootappend-live "boot=live components username=winly user-fullname=Winly hostname=winly locales=ru_RU.UTF-8 keyboard-layouts=us,ru timezone=Asia/Novosibirsk quiet splash console=tty0 console=ttyS0,115200 loglevel=4"
+    --bootappend-live "boot=live components username=winly user-fullname=Winly hostname=winly locales=ru_RU.UTF-8 keyboard-layouts=us,ru timezone=Asia/Novosibirsk live-config.nocomponents=sddm,xinit quiet splash console=tty0 console=ttyS0,115200 loglevel=4"
 
 echo ">>> lb build started at $(date -u +%FT%TZ)"
 lb build 2>&1 | tee "$ROOT/build/iso-build.log"

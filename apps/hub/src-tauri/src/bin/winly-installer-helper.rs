@@ -49,8 +49,17 @@ const RSYNC_EXCLUDES: &[&str] = &[
     "--exclude=/var/lib/dbus/machine-id",
     "--exclude=/etc/sddm.conf.d/10-winly-live.conf",
     "--exclude=/etc/sddm.conf.d/50-winly-autologin.conf",
+    "--exclude=/etc/sddm.conf",
     "--exclude=/etc/polkit-1/rules.d/50-winly-live.rules",
     "--exclude=/etc/sudoers.d/winly-live",
+    "--exclude=/etc/sudoers.d/live",
+    "--exclude=/usr/share/polkit-1/rules.d/sudo_on_live.rules",
+    "--exclude=/etc/profile.d/zz-live-config_xinit.sh",
+    "--exclude=/var/lib/live",
+    "--exclude=/var/log/live",
+    "--exclude=/etc/live",
+    "--exclude=/lib/live",
+    "--exclude=/usr/lib/live",
     "--exclude=/var/cache/apt/archives/*.deb",
     "--exclude=/var/lib/apt/lists/*",
     "--exclude=/swapfile",
@@ -722,6 +731,13 @@ fn configure_chroot(reporter: &mut Reporter, plan: &InstallPlan) -> Result<(), S
         &format!("Создание пользователя {}…", plan.username),
         72,
     );
+    // The live session creates the temporary "winly" account at boot, and rsync
+    // copies its /etc/passwd, /etc/shadow and group databases. Remove it before
+    // creating the real account, otherwise names collide or a passwordless live
+    // account remains on the installed system.
+    if chroot_run("getent", &["passwd", "winly"]).is_ok() {
+        let _ = chroot_run("userdel", &["-f", "-r", "winly"]);
+    }
     let full_name = plan.full_name.trim();
     chroot_run(
         "useradd",

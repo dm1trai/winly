@@ -158,14 +158,18 @@ def main() -> int:
         commands = (
             "export TERM=linux; echo '===WINLY-SMOKE==='; "
             "echo SDDM=$(systemctl is-active sddm 2>&1); "
-            "echo SHELL_PROCS=$(pgrep -fc '/opt/winly-shell/electron' 2>/dev/null || echo 0); "
+            "echo SHELL_PROCS=$(pgrep -f '/opt/winly-shell/electron' 2>/dev/null | wc -l); "
             "echo SESSION=$(pgrep -fa 'winly-session' | head -n 1 | cut -c1-140); "
+            "echo USER=$(id -un winly 2>&1); "
             "echo HUB=$(which winly-hub); "
             "echo X11=$(ls /tmp/.X11-unix 2>/dev/null | tr '\\n' ','); "
             "echo WM=$(DISPLAY=:0 xprop -root _NET_SUPPORTING_WM_CHECK 2>/dev/null | head -n1); "
             "echo WINS=$(DISPLAY=:0 wmctrl -l 2>/dev/null | wc -l); "
             "echo OOBE_MARKER=$(test -f /home/winly/.config/winly/oobe-done && echo yes || echo no); "
-            "echo JOURNAL=$(journalctl -b -p err --no-pager 2>/dev/null | tail -n 8 | tr '\\n' '|'); "
+            "echo SDDM_CONF=$(grep -hE '^(User|Session)=' /etc/sddm.conf /etc/sddm.conf.d/*.conf 2>/dev/null | tr '\\n' '|'); "
+            "echo LIVE_LOG=$(tail -n 3 /var/log/live/config.log 2>/dev/null | tr '\\n' '|'); "
+            "echo SESSION_LOG=$(tail -n 10 /home/winly/.cache/winly-session.log 2>/dev/null | tr '\\n' '|'); "
+            "echo JOURNAL=$(journalctl -b -p err --no-pager 2>/dev/null | tail -n 12 | tr '\\n' '|'); "
             "echo '===WINLY-SMOKE-END==='\n"
         )
         while time.time() < deadline:
@@ -243,8 +247,8 @@ def main() -> int:
                         f">>> [{mode}] attempt {attempts}: sddm={sddm_ok} shell_procs={procs} hub={hub_ok_attempt}",
                         flush=True,
                     )
-                    if attempts < 4 and now - stage_at < 30:
-                        time.sleep(8)
+                    if attempts < 8 and now - stage_at < 40:
+                        time.sleep(10)
                         initial_end_count = text_all.count("===WINLY-SMOKE-END===")
                         send_shell(commands)
                         attempts += 1
@@ -255,7 +259,7 @@ def main() -> int:
                         break
                 elif now - stage_at > 45:
                     print(f">>> [{mode}] attempt {attempts}: no smoke response within 45s", flush=True)
-                    if attempts < 4:
+                    if attempts < 8:
                         initial_end_count = text_all.count("===WINLY-SMOKE-END===")
                         send_shell(commands)
                         attempts += 1

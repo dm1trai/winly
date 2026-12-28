@@ -16,6 +16,8 @@ iso/live-build/
 vm/disks/
 vm/downloads/
 docs/screenshots/*.tmp.png
+__pycache__/
+*.pyc
 
 
 # Local licensed Windows media overlay (never publish)

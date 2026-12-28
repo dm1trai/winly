@@ -15,6 +15,7 @@ live-boot
 live-config
 live-config-systemd
 live-tools
+user-setup
 linux-image-amd64
 xserver-xorg
 xserver-xorg-core

@@ -38,3 +38,11 @@ gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
 if [ -f /usr/share/xsessions/winly.desktop ]; then
     chmod 0644 /usr/share/xsessions/winly.desktop
 fi
+
+# SDDM reads /etc/sddm.conf after /etc/sddm.conf.d and would override our
+# session settings. Winly keeps all display-manager settings in conf.d.
+rm -f /etc/sddm.conf
+if ! grep -qs '^Session=winly.desktop$' /etc/sddm.conf.d/10-winly-live.conf; then
+    echo "ERROR: live SDDM autologin config is missing or wrong" >&2
+    exit 1
+fi
