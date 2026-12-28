@@ -1,6 +1,8 @@
 #pragma once
 
 #include <KDecoration3/DecorationButton>
+#include <QVariant>
+#include <QVariantList>
 
 namespace Winly
 {

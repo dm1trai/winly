@@ -3,8 +3,9 @@
 #include <KDecoration3/Decoration>
 #include <QColor>
 #include <QString>
+#include <QVariant>
+#include <QVariantList>
 
-class QVariant;
 namespace KDecoration3
 {
 class DecorationButtonGroup;
