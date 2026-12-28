@@ -1,0 +1,1419 @@
+/* ==========================================================================
+   Winly Terminal — тёмное «стекло» приборной панели: чернильно-синий фон,
+   мягкие синие/бирюзовые подсветки, hairline-рамки, accent из темы Winly.
+   Область action: .terminal-mode (ed-11 | ed-10, mode-dark | mode-light).
+   Терминал остаётся тёмным в обеих цветовых схемах.
+   ========================================================================== */
+
+.terminal-mode {
+  --tm-accent: #4cc2ff;
+  --tm-font-ui: "Inter", "Segoe UI", "Noto Sans", "DejaVu Sans", "Liberation Sans", system-ui, sans-serif;
+  --tm-font-mono: "JetBrains Mono", "DejaVu Sans Mono", "Cascadia Code", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --tm-bg-a: #070c18;
+  --tm-bg-b: #0c1428;
+  --tm-text: #e9f1ff;
+  --tm-text-2: #a8bbd8;
+  --tm-muted: #7389a8;
+  --tm-line: rgba(156, 196, 255, 0.13);
+  --tm-line-soft: rgba(156, 196, 255, 0.075);
+  --tm-teal: #2fd4c0;
+  --tm-ok: #45d9a2;
+  --tm-danger: #ff8a92;
+  --tm-danger-bg: rgba(229, 72, 77, 0.16);
+  --tm-danger-line: rgba(229, 72, 77, 0.52);
+
+  --tm-r-lg: 16px;
+  --tm-r-md: 12px;
+  --tm-r-sm: 9px;
+  --tm-r-xs: 6px;
+
+  --tm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tm-fast: 140ms;
+  --tm-mid: 180ms;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: linear-gradient(155deg, var(--tm-bg-a) 0%, #090f20 44%, var(--tm-bg-b) 100%);
+  color: var(--tm-text);
+  color-scheme: dark;
+  font-family: var(--tm-font-ui);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.terminal-mode *,
+.terminal-mode *::before,
+.terminal-mode *::after {
+  box-sizing: border-box;
+}
+
+/* Мягкие синие и бирюзовые источники света под стеклянными панелями. */
+.terminal-mode::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(820px 480px at 8% -6%, rgba(48, 136, 255, 0.22) 0%, rgba(48, 136, 255, 0) 64%),
+    radial-gradient(700px 460px at 96% 4%, rgba(38, 196, 190, 0.13) 0%, rgba(38, 196, 190, 0) 62%),
+    radial-gradient(860px 560px at 72% 108%, rgba(32, 92, 210, 0.2) 0%, rgba(32, 92, 210, 0) 66%),
+    radial-gradient(520px 380px at 34% 56%, rgba(28, 110, 180, 0.08) 0%, rgba(28, 110, 180, 0) 70%);
+}
+
+.terminal-mode ::selection {
+  background: color-mix(in srgb, var(--tm-accent) 32%, transparent);
+  color: #ffffff;
+}
+
+/* Win10: более квадратные углы; палитра и тёмный терминал не меняются. */
+.terminal-mode.ed-10 {
+  --tm-r-lg: 8px;
+  --tm-r-md: 6px;
+  --tm-r-sm: 5px;
+  --tm-r-xs: 4px;
+}
+
+.terminal-mode h1,
+.terminal-mode h2,
+.terminal-mode p {
+  margin: 0;
+}
+
+.terminal-mode button {
+  font-family: inherit;
+}
+
+.terminal-mode button:focus-visible {
+  outline: 2px solid var(--tm-accent);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Кнопки
+   -------------------------------------------------------------------------- */
+
+.tm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--tm-r-sm);
+  background: transparent;
+  color: var(--tm-text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--tm-fast) var(--tm-ease),
+    border-color var(--tm-fast) var(--tm-ease),
+    color var(--tm-fast) var(--tm-ease),
+    opacity var(--tm-fast) var(--tm-ease),
+    transform 120ms var(--tm-ease);
+}
+
+.tm-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.tm-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tm-btn .glyph {
+  flex: none;
+}
+
+.tm-btn-sm {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--tm-r-xs);
+  font-size: 12px;
+}
+
+.tm-btn-ghost {
+  border-color: var(--tm-line);
+  background: rgba(18, 31, 56, 0.42);
+  color: var(--tm-text-2);
+}
+
+.tm-btn-ghost:hover:not(:disabled) {
+  border-color: rgba(156, 196, 255, 0.24);
+  background: rgba(126, 170, 255, 0.1);
+  color: var(--tm-text);
+}
+
+.tm-btn-accent {
+  border-color: color-mix(in srgb, var(--tm-accent) 30%, transparent);
+  background: color-mix(in srgb, var(--tm-accent) 13%, transparent);
+  color: color-mix(in srgb, var(--tm-accent) 70%, #ffffff);
+}
+
+.tm-btn-accent:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--tm-accent) 50%, transparent);
+  background: color-mix(in srgb, var(--tm-accent) 22%, transparent);
+  color: #ffffff;
+}
+
+.tm-icon-btn {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--tm-r-sm);
+  background: transparent;
+  color: var(--tm-text-2);
+  cursor: pointer;
+  transition:
+    background-color var(--tm-fast) var(--tm-ease),
+    border-color var(--tm-fast) var(--tm-ease),
+    color var(--tm-fast) var(--tm-ease);
+}
+
+.tm-icon-btn:hover:not(:disabled) {
+  border-color: var(--tm-line);
+  background: rgba(126, 170, 255, 0.1);
+  color: var(--tm-text);
+}
+
+.tm-icon-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.tm-refresh.is-loading .glyph {
+  animation: tm-spin 0.9s linear infinite;
+}
+
+/* --------------------------------------------------------------------------
+   Шапка: бренд, хост, «Очистить экран», полоса вкладок
+   -------------------------------------------------------------------------- */
+
+.tm-header {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-bottom: 1px solid var(--tm-line);
+  background: linear-gradient(180deg, rgba(11, 20, 40, 0.78) 0%, rgba(8, 15, 31, 0.56) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  backdrop-filter: blur(18px) saturate(1.15);
+}
+
+.tm-topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  min-width: 0;
+  padding: 0 20px;
+}
+
+.tm-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tm-logo {
+  flex: none;
+  display: block;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+}
+
+.tm-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.tm-brand-name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: 0.005em;
+  color: var(--tm-text);
+  white-space: nowrap;
+}
+
+.tm-brand-sub {
+  font-family: var(--tm-font-mono);
+  font-size: 11px;
+  line-height: 15px;
+  letter-spacing: 0.02em;
+  color: var(--tm-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tm-topbar-spacer {
+  flex: 1 1 auto;
+  min-width: 4px;
+}
+
+.tm-host {
+  flex: none;
+  padding: 0 4px;
+  font-family: var(--tm-font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.02em;
+  color: var(--tm-muted);
+  white-space: nowrap;
+}
+
+.tm-clear-screen {
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--tm-r-sm);
+}
+
+.tm-tabbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  min-width: 0;
+  padding: 0 16px 0 20px;
+}
+
+.tm-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.tm-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tm-tab-item {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  min-width: 92px;
+  max-width: 212px;
+  border: 1px solid transparent;
+  border-radius: var(--tm-r-sm);
+  color: var(--tm-text-2);
+  transition:
+    background-color var(--tm-fast) var(--tm-ease),
+    border-color var(--tm-fast) var(--tm-ease),
+    color var(--tm-fast) var(--tm-ease);
+}
+
+.tm-tab-item:hover {
+  background: rgba(124, 170, 255, 0.08);
+  color: var(--tm-text);
+}
+
+.tm-tab-item.is-active {
+  color: #f3f8ff;
+  border-color: color-mix(in srgb, var(--tm-accent) 34%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--tm-accent) 16%, rgba(16, 28, 52, 0.86)) 0%,
+    rgba(13, 23, 44, 0.92) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* Подпись Winly Terminal: accent-полоска под активной вкладкой. */
+.tm-tab-item.is-active::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--tm-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tm-accent) 60%, transparent);
+  pointer-events: none;
+}
+
+.tm-tab {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 4px 2px 12px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tm-tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.tm-tab-title {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tm-tab-close {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 3px 2px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tm-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity var(--tm-fast) var(--tm-ease),
+    background-color var(--tm-fast) var(--tm-ease),
+    color var(--tm-fast) var(--tm-ease);
+}
+
+.tm-tab-item:hover .tm-tab-close,
+.tm-tab-item:focus-within .tm-tab-close,
+.tm-tab-item.is-active .tm-tab-close {
+  opacity: 1;
+}
+
+.tm-tab-close:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.tm-tab-close:focus-visible {
+  opacity: 1;
+  outline-offset: -2px;
+}
+
+.tm-tab-item .tm-tab-close:disabled {
+  opacity: 0.24;
+  cursor: default;
+}
+
+.tm-tab-item.is-active .tm-tab-close:disabled {
+  opacity: 0.26;
+}
+
+.tm-newtab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin: 0;
+  padding: 0 12px 0 9px;
+  border: 1px solid var(--tm-line);
+  border-radius: var(--tm-r-sm);
+  background: rgba(22, 37, 64, 0.55);
+  color: var(--tm-text-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--tm-fast) var(--tm-ease),
+    border-color var(--tm-fast) var(--tm-ease),
+    color var(--tm-fast) var(--tm-ease),
+    transform 120ms var(--tm-ease);
+}
+
+.tm-newtab:hover {
+  border-color: color-mix(in srgb, var(--tm-accent) 38%, transparent);
+  background: rgba(30, 50, 86, 0.7);
+  color: var(--tm-text);
+}
+
+.tm-newtab:active {
+  transform: scale(0.975);
+}
+
+.tm-newtab .glyph {
+  color: var(--tm-text-2);
+  transition: color var(--tm-fast) var(--tm-ease);
+}
+
+.tm-newtab:hover .glyph {
+  color: var(--tm-accent);
+}
+
+/* --------------------------------------------------------------------------
+   Рабочая область: терминал слева, «Память команд» справа
+   -------------------------------------------------------------------------- */
+
+.tm-body {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 14px;
+  padding: 14px 20px 12px;
+  animation: tm-enter 340ms var(--tm-ease) both;
+}
+
+.tm-stage {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tm-terminal-card {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--tm-line);
+  border-radius: var(--tm-r-lg);
+  background:
+    radial-gradient(680px 280px at 0% 0%, color-mix(in srgb, var(--tm-accent) 15%, transparent) 0%, transparent 70%),
+    radial-gradient(560px 320px at 100% 100%, rgba(45, 212, 191, 0.08) 0%, transparent 72%),
+    linear-gradient(180deg, #0c162c 0%, #091120 100%);
+  box-shadow:
+    0 0 52px -22px color-mix(in srgb, var(--tm-accent) 55%, transparent),
+    0 34px 64px -36px rgba(1, 5, 14, 0.9),
+    inset 0 1px 0 rgba(190, 222, 255, 0.07);
+  transition:
+    border-color var(--tm-mid) var(--tm-ease),
+    box-shadow var(--tm-mid) var(--tm-ease);
+}
+
+/* Accent-кромка карточки терминала — та же деталь, что полоска активной вкладки. */
+.tm-terminal-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.9;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--tm-accent) 88%, transparent) 24%,
+    color-mix(in srgb, var(--tm-accent) 62%, transparent) 52%,
+    rgba(60, 214, 200, 0.5) 78%,
+    transparent 100%
+  );
+}
+
+.tm-terminal-card:focus-within {
+  border-color: color-mix(in srgb, var(--tm-accent) 26%, var(--tm-line));
+  box-shadow:
+    0 0 60px -20px color-mix(in srgb, var(--tm-accent) 62%, transparent),
+    0 34px 64px -36px rgba(1, 5, 14, 0.9),
+    inset 0 1px 0 rgba(190, 222, 255, 0.08);
+}
+
+.tm-panes {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Скрытые вкладки остаются смонтированными: PTY-сессия и буфер живут. */
+.tm-pane {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.tm-pane.is-active {
+  display: flex;
+}
+
+.tm-pane-inner {
+  flex: 1 1 auto;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 16px;
+}
+
+.tm-term-host {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* xterm.js 6: фон рисует .xterm-scrollable-element (цвет из theme),
+   .xterm-viewport из xterm.css должен стать прозрачным, иначе чёрный прямоугольник. */
+.terminal-mode .tm-term-host .xterm {
+  width: 100%;
+  height: 100%;
+}
+
+.terminal-mode .tm-term-host .xterm .xterm-viewport {
+  overflow: hidden;
+  background-color: transparent;
+}
+
+.tm-pane-note {
+  position: absolute;
+  left: 20px;
+  bottom: 16px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--tm-line-soft);
+  border-radius: var(--tm-r-xs);
+  background: rgba(7, 13, 27, 0.8);
+  color: var(--tm-text-2);
+  font-family: var(--tm-font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.tm-pane-error {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(6, 12, 24, 0.8);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.tm-pane-error-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 460px;
+  padding: 16px;
+  border: 1px solid var(--tm-danger-line);
+  border-radius: var(--tm-r-md);
+  background: linear-gradient(180deg, rgba(38, 25, 36, 0.94) 0%, rgba(18, 20, 34, 0.95) 100%);
+  box-shadow: 0 24px 50px -26px rgba(0, 0, 0, 0.9);
+}
+
+.tm-pane-error-icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--tm-danger-line);
+  border-radius: var(--tm-r-sm);
+  background: var(--tm-danger-bg);
+  color: var(--tm-danger);
+}
+
+.tm-pane-error-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tm-pane-error-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #ffe9eb;
+}
+
+.tm-pane-error-text {
+  font-size: 12.5px;
+  line-height: 18px;
+  color: #e6bcc2;
+  overflow-wrap: anywhere;
+}
+
+.tm-pane-error-box .tm-btn {
+  flex: none;
+  align-self: center;
+}
+
+/* --------------------------------------------------------------------------
+   «Память команд»
+   -------------------------------------------------------------------------- */
+
+.tm-memory {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--tm-line);
+  border-radius: var(--tm-r-lg);
+  background: linear-gradient(180deg, rgba(16, 29, 54, 0.74) 0%, rgba(10, 18, 36, 0.72) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  backdrop-filter: blur(16px) saturate(1.1);
+  box-shadow:
+    inset 0 1px 0 rgba(190, 222, 255, 0.06),
+    0 30px 56px -36px rgba(0, 0, 0, 0.85);
+}
+
+.tm-mem-head {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 15px 16px 13px;
+}
+
+.tm-mem-titleline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 30px;
+}
+
+.tm-mem-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: 0.005em;
+  color: var(--tm-text);
+}
+
+.tm-mem-stats {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.tm-stat {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.tm-stat + .tm-stat {
+  padding-left: 12px;
+  border-left: 1px solid var(--tm-line-soft);
+}
+
+.tm-stat-value {
+  flex: none;
+  font-family: var(--tm-font-mono);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: -0.01em;
+  color: var(--tm-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-stat-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--tm-muted);
+  white-space: nowrap;
+}
+
+.tm-mem-tools {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 0 16px 12px;
+}
+
+.tm-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  border: 1px solid var(--tm-line);
+  border-radius: var(--tm-r-sm);
+  background: rgba(7, 13, 27, 0.55);
+  transition:
+    border-color var(--tm-fast) var(--tm-ease),
+    background-color var(--tm-fast) var(--tm-ease),
+    box-shadow var(--tm-fast) var(--tm-ease);
+}
+
+.tm-search:hover {
+  border-color: rgba(156, 196, 255, 0.2);
+}
+
+.tm-search:focus-within {
+  border-color: color-mix(in srgb, var(--tm-accent) 52%, transparent);
+  background: rgba(7, 13, 27, 0.78);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tm-accent) 14%, transparent);
+}
+
+.tm-search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--tm-muted);
+  pointer-events: none;
+}
+
+.tm-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 34px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--tm-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  outline: none;
+}
+
+.tm-search-input::placeholder {
+  color: var(--tm-muted);
+  opacity: 0.9;
+}
+
+.tm-search-clear {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--tm-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--tm-fast) var(--tm-ease),
+    color var(--tm-fast) var(--tm-ease);
+}
+
+.tm-search-clear:hover {
+  background: rgba(126, 170, 255, 0.12);
+  color: var(--tm-text);
+}
+
+.tm-sort {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  height: 34px;
+  padding: 3px;
+  border: 1px solid var(--tm-line-soft);
+  border-radius: var(--tm-r-sm);
+  background: rgba(6, 11, 23, 0.55);
+}
+
+.tm-sort-btn {
+  min-width: 0;
+  margin: 0;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: var(--tm-r-xs);
+  background: transparent;
+  color: var(--tm-text-2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--tm-fast) var(--tm-ease),
+    border-color var(--tm-fast) var(--tm-ease),
+    color var(--tm-fast) var(--tm-ease),
+    box-shadow var(--tm-fast) var(--tm-ease);
+}
+
+.tm-sort-btn:hover {
+  color: var(--tm-text);
+}
+
+.tm-sort-btn[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--tm-accent) 30%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--tm-accent) 20%, rgba(22, 38, 68, 0.9)) 0%,
+    rgba(17, 30, 56, 0.95) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: #f3f8ff;
+}
+
+.tm-mem-alert {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 16px 10px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--tm-danger-line);
+  border-radius: var(--tm-r-sm);
+  background: var(--tm-danger-bg);
+  color: #ffd5d8;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.tm-mem-alert-text {
+  flex: 1 1 140px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tm-mem-alert .tm-btn {
+  flex: none;
+  height: 26px;
+  border-color: rgba(255, 160, 166, 0.32);
+  background: rgba(20, 14, 24, 0.35);
+  color: #ffe3e5;
+}
+
+.tm-mem-alert .tm-btn:hover:not(:disabled) {
+  border-color: rgba(255, 160, 166, 0.5);
+  background: rgba(20, 14, 24, 0.5);
+  color: #ffffff;
+}
+
+.tm-mem-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 10px 12px 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(140, 190, 255, 0.24) transparent;
+}
+
+.tm-mem-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.tm-mem-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tm-mem-list::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background-color: rgba(140, 190, 255, 0.22);
+  background-clip: padding-box;
+}
+
+.tm-mem-list::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(140, 190, 255, 0.36);
+}
+
+/* Пустые состояния, загрузка, ошибка */
+.tm-mem-state {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px 18px 30px;
+  text-align: center;
+}
+
+.tm-mem-state-icon {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+  border: 1px solid var(--tm-line);
+  border-radius: var(--tm-r-md);
+  background: rgba(16, 29, 54, 0.62);
+  color: var(--tm-text-2);
+}
+
+.tm-mem-state-icon.is-error {
+  border-color: var(--tm-danger-line);
+  background: var(--tm-danger-bg);
+  color: var(--tm-danger);
+}
+
+.tm-mem-state-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--tm-text);
+}
+
+.tm-mem-state-text {
+  max-width: 236px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--tm-muted);
+  overflow-wrap: anywhere;
+}
+
+.tm-mem-state .tm-btn {
+  margin-top: 6px;
+}
+
+/* Карточка команды */
+.tm-cmd {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px solid var(--tm-line-soft);
+  border-radius: var(--tm-r-md);
+  background: linear-gradient(180deg, rgba(24, 40, 72, 0.5) 0%, rgba(13, 24, 46, 0.56) 100%);
+  transition:
+    border-color var(--tm-fast) var(--tm-ease),
+    background-color var(--tm-fast) var(--tm-ease);
+}
+
+.tm-cmd:hover {
+  border-color: rgba(156, 196, 255, 0.2);
+}
+
+.tm-cmd.is-fav {
+  border-color: color-mix(in srgb, var(--tm-accent) 30%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--tm-accent) 7%, rgba(24, 40, 72, 0.5)) 0%,
+    rgba(13, 24, 46, 0.58) 100%
+  );
+}
+
+.tm-cmd.is-fav:hover {
+  border-color: color-mix(in srgb, var(--tm-accent) 46%, transparent);
+}
+
+.tm-cmd-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tm-cmd-rank {
+  flex: none;
+  min-width: 18px;
+  font-family: var(--tm-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 19px;
+  letter-spacing: 0.04em;
+  color: var(--tm-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-cmd.is-fav .tm-cmd-rank {
+  color: color-mix(in srgb, var(--tm-accent) 72%, var(--tm-text-2));
+}
+
+.tm-cmd-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-family: var(--tm-font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 19px;
+  color: #eaf2ff;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.tm-cmd-star {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: -3px -4px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--tm-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--tm-fast) var(--tm-ease),
+    color var(--tm-fast) var(--tm-ease),
+    transform 120ms var(--tm-ease);
+}
+
+.tm-cmd-star:hover {
+  background: rgba(126, 170, 255, 0.1);
+  color: var(--tm-text-2);
+}
+
+.tm-cmd-star:active {
+  transform: scale(0.88);
+}
+
+.tm-cmd-star.is-on {
+  color: var(--tm-accent);
+}
+
+.tm-cmd-star.is-on .glyph {
+  fill: currentColor;
+}
+
+.tm-cmd-star.is-on:hover {
+  background: color-mix(in srgb, var(--tm-accent) 12%, transparent);
+  color: var(--tm-accent);
+}
+
+.tm-cmd-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 18px;
+  color: var(--tm-muted);
+  font-size: 11.5px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.tm-cmd-count {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid rgba(132, 176, 255, 0.16);
+  border-radius: 5px;
+  background: rgba(126, 170, 255, 0.1);
+  color: #c2d8f8;
+  font-family: var(--tm-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-cmd-time {
+  flex: none;
+}
+
+.tm-cmd-cwd {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+  direction: ltr;
+  unicode-bidi: isolate;
+  color: rgba(140, 166, 200, 0.84);
+  font-family: var(--tm-font-mono);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.tm-cmd-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.tm-cmd-actions .tm-btn {
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+}
+
+.tm-cmd-actions .tm-btn-accent .glyph {
+  fill: currentColor;
+}
+
+.tm-mem-foot {
+  flex: none;
+  display: flex;
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--tm-line-soft);
+  background: rgba(7, 13, 26, 0.32);
+}
+
+.tm-clear-history {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--tm-line);
+  border-radius: var(--tm-r-sm);
+  background: transparent;
+  color: var(--tm-text-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--tm-fast) var(--tm-ease),
+    border-color var(--tm-fast) var(--tm-ease),
+    color var(--tm-fast) var(--tm-ease),
+    opacity var(--tm-fast) var(--tm-ease),
+    transform 120ms var(--tm-ease);
+}
+
+.tm-clear-history:hover:not(:disabled) {
+  border-color: rgba(229, 72, 77, 0.4);
+  background: rgba(229, 72, 77, 0.08);
+  color: #ffc9cd;
+}
+
+.tm-clear-history:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.tm-clear-history:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.tm-clear-history.is-confirm {
+  border-color: var(--tm-danger-line);
+  background: var(--tm-danger-bg);
+  color: #ffd9dc;
+}
+
+.tm-clear-history.is-confirm:hover:not(:disabled) {
+  border-color: rgba(255, 120, 128, 0.65);
+  background: rgba(229, 72, 77, 0.24);
+  color: #ffffff;
+}
+
+.tm-clear-history .glyph {
+  flex: none;
+}
+
+/* --------------------------------------------------------------------------
+   Статус-бар
+   -------------------------------------------------------------------------- */
+
+.tm-status {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 30px;
+  padding: 0 20px;
+  overflow: hidden;
+  border-top: 1px solid var(--tm-line-soft);
+  background: rgba(5, 10, 21, 0.55);
+  color: var(--tm-muted);
+  font-family: var(--tm-font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.tm-status-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.tm-status-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tm-ok);
+  box-shadow: 0 0 8px rgba(69, 217, 162, 0.55);
+}
+
+.tm-status-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tm-status-dims {
+  color: var(--tm-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-status-right {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --------------------------------------------------------------------------
+   Анимации и адаптивность
+   -------------------------------------------------------------------------- */
+
+@keyframes tm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tm-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 1000px) {
+  .tm-topbar {
+    padding: 0 14px;
+  }
+
+  .tm-tabbar {
+    padding: 0 12px 0 14px;
+  }
+
+  .tm-body {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 12px;
+    padding: 12px 14px 10px;
+  }
+
+  .tm-status {
+    padding: 0 14px;
+  }
+}
+
+@media (max-width: 860px) {
+  .tm-host {
+    display: none;
+  }
+}
+
+/* Узкое окно: «Память команд» уходит под терминал, переполнения по горизонтали нет. */
+@media (max-width: 780px) {
+  .tm-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 0.7fr);
+  }
+}
+
+/* Меньше движения: убираем вход, вращение и плавные переходы. */
+@media (prefers-reduced-motion: reduce) {
+  .terminal-mode *,
+  .terminal-mode *::before,
+  .terminal-mode *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.terminal-mode[data-motion="off"] *,
+.terminal-mode[data-motion="off"] *::before,
+.terminal-mode[data-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Prepare a Wine prefix and install bundled DXVK / VKD3D-Proton DLLs when present.
+set -u
+QUIET=0
+[ "${1:-}" = "--quiet" ] && QUIET=1
+WINEPREFIX="${WINEPREFIX:-$HOME/.wine}"
+MARKER="$HOME/.local/share/winly/wine-setup.done"
+LOG="$HOME/.local/share/winly/wine-setup.log"
+mkdir -p "$HOME/.local/share/winly"
+log() { [ "$QUIET" = "1" ] || echo "$*"; echo "$*" >> "$LOG" 2>/dev/null || true; }
+WINE="$(command -v wine || command -v wine64 || true)"
+if [ -z "$WINE" ]; then log "winly-wine: wine is not installed"; exit 0; fi
+export WINEPREFIX WINEDEBUG=-all
+if [ -f "$MARKER" ]; then [ "$QUIET" = "1" ] || echo "Wine prefix is already prepared"; exit 0; fi
+if [ ! -d "$WINEPREFIX" ]; then "$WINE" wineboot -u >>"$LOG" 2>&1 || true; fi
+SHARE="/usr/share/winly/wine"
+ARCHIVES=()
+for f in "$SHARE"/dxvk*.tar.gz "$SHARE"/vkd3d-proton*.tar.gz "$SHARE"/vkd3d-proton*.tar.zst; do
+    [ -f "$f" ] && ARCHIVES+=("$f")
+done
+if [ "${#ARCHIVES[@]}" -eq 0 ]; then
+    log "winly-wine: DXVK/VKD3D-Proton archives are not bundled; prefix created without them"
+    exit 0
+fi
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+SYS32="$WINEPREFIX/drive_c/windows/system32"
+mkdir -p "$SYS32"
+COPIED=0
+for archive in "${ARCHIVES[@]}"; do
+    dir="$TMP/$(basename "$archive" .tar.gz)"
+    mkdir -p "$dir"
+    case "$archive" in
+        *.tar.zst) TAR_FLAGS="-I zstd -xf" ;;
+        *) TAR_FLAGS="-xzf" ;;
+    esac
+    if ! tar $TAR_FLAGS "$archive" -C "$dir" >>"$LOG" 2>&1; then
+        log "winly-wine: failed to extract $(basename "$archive")"
+        continue
+    fi
+    while IFS= read -r -d '' dll; do
+        cp -f "$dll" "$SYS32/" >>"$LOG" 2>&1 && COPIED=1
+    done < <(find "$dir" -type f -path '*/x64/*.dll' -print0)
+done
+if [ "$COPIED" = "1" ]; then
+    for dll in d3d9 d3d10core d3d11 dxgi d3d12 d3d12core dxil; do
+        "$WINE" reg add 'HKCU\Software\Wine\DllOverrides' /v "$dll" /d native,builtin /f >>"$LOG" 2>&1 || true
+    done
+    touch "$MARKER"
+    log "winly-wine: DXVK/VKD3D-Proton DLLs installed into $WINEPREFIX"
+else
+    log "winly-wine: archives found but no x64 DLLs were extracted"
+fi

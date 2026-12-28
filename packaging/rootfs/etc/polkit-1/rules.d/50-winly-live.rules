@@ -1,0 +1,7 @@
+// Live session only: the ephemeral winly user may run pkexec helpers without a password.
+// The installer excludes this file from the target system.
+polkit.addRule(function(action, subject) {
+    if (subject.user == "winly" && (action.id == "org.freedesktop.policykit.exec" || action.id.indexOf("org.winly.") == 0)) {
+        return polkit.Result.YES;
+    }
+});

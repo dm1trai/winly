@@ -1,0 +1,42 @@
+# Winly Terminal shell integration: remembers every executed command with cwd/time.
+[ -f /etc/bash.bashrc ] && . /etc/bash.bashrc
+[ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"
+
+export HISTCONTROL="${HISTCONTROL:-ignoreboth}"
+export HISTSIZE=100000
+export HISTFILESIZE=100000
+export HISTFILE="$HOME/.bash_history"
+
+__winly_last_hist=""
+__winly_seed_history() {
+    local line
+    line="$(HISTTIMEFORMAT='' builtin history 1 2>/dev/null)"
+    if [[ "$line" =~ ^[[:space:]]*([0-9]+) ]]; then
+        __winly_last_hist="${BASH_REMATCH[1]}"
+    fi
+}
+__winly_seed_history
+
+__winly_prompt_command() {
+    local line num cmd
+    line="$(HISTTIMEFORMAT='' builtin history 1 2>/dev/null)"
+    if [[ "$line" =~ ^[[:space:]]*([0-9]+)[[:space:]]+(.*)$ ]]; then
+        num="${BASH_REMATCH[1]}"
+        cmd="${BASH_REMATCH[2]}"
+        if [[ "$num" != "${__winly_last_hist:-}" ]]; then
+            __winly_last_hist="$num"
+            if [[ -n "$cmd" && "$cmd" != " "* && "$cmd" != winly-term-hist* ]]; then
+                if [ -x /usr/lib/winly/winly-term-hist ]; then
+                    /usr/lib/winly/winly-term-hist add "$PWD" "$cmd" >/dev/null 2>&1 &
+                fi
+            fi
+        fi
+    fi
+    return 0
+}
+
+if [[ "$(declare -p PROMPT_COMMAND 2>/dev/null)" == "declare -a"* ]]; then
+    PROMPT_COMMAND=("__winly_prompt_command" "${PROMPT_COMMAND[@]}")
+else
+    PROMPT_COMMAND="__winly_prompt_command${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
+fi

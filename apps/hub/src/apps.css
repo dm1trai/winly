@@ -1,0 +1,2221 @@
+/* ==========================================================================
+   Winly Hub · Store, Components, Updates, .deb installer
+   Токены приходят от hub-root (--accent, --text, --card, --stroke, ...).
+   Ниже у каждого var() есть fallback, чтобы страницы жили и без hub.css.
+   Префиксы классов: store-, components-, updates-, deb-, log-.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Общие токены страниц каталога
+   -------------------------------------------------------------------------- */
+
+.store-page,
+.components-page,
+.updates-page {
+  --store-text: var(--text, #1b1b1f);
+  --store-text-2: var(--text-2, #4a4c55);
+  --store-muted: var(--muted, #6b6d78);
+  --store-card: var(--card, rgba(255, 255, 255, 0.74));
+  --store-card-hover: var(--card-hover, rgba(255, 255, 255, 0.94));
+  --store-stroke: var(--stroke, rgba(0, 0, 0, 0.09));
+  --store-stroke-strong: var(--stroke-strong, rgba(0, 0, 0, 0.17));
+  --store-hover: var(--hover, rgba(0, 0, 0, 0.055));
+  --store-surface: var(--surface-solid, #f7f7f8);
+  --store-menu: var(--menu-bg, rgba(249, 249, 251, 0.97));
+  --store-shadow: var(--shadow, 0 24px 56px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.12));
+  --store-accent: var(--accent, #0067c0);
+  --store-accent-ink: var(--accent-text, #005a9e);
+  --store-accent-text: var(--accent-ink, #ffffff);
+  --store-field: var(--hover, rgba(127, 127, 127, 0.08));
+  --store-well: rgba(127, 127, 127, 0.09);
+  --store-well-strong: rgba(127, 127, 127, 0.16);
+  --store-danger: #c42b1c;
+  --store-danger-ink: #a4261a;
+  --store-danger-ink: color-mix(in srgb, #d13438 72%, var(--store-text));
+  --store-danger-rgb: 196, 43, 28;
+  --store-ok-ink: #0f7b3f;
+  --store-ok-ink: color-mix(in srgb, #128a4a 72%, var(--store-text));
+  --store-mono: "Cascadia Mono", "Cascadia Code", "JetBrains Mono", "Consolas", "DejaVu Sans Mono", ui-monospace,
+    monospace;
+  --focus: var(--store-accent-ink);
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 28px 32px 40px;
+  color: var(--store-text);
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.store-page *,
+.store-page *::before,
+.store-page *::after,
+.components-page *,
+.components-page *::before,
+.components-page *::after,
+.updates-page *,
+.updates-page *::before,
+.updates-page *::after,
+.deb-core,
+.deb-core *,
+.deb-core *::before,
+.deb-core *::after,
+.deb-mode,
+.deb-mode *,
+.deb-mode *::before,
+.deb-mode *::after {
+  box-sizing: border-box;
+}
+
+.store-page button,
+.store-page input,
+.store-page select,
+.components-page button,
+.updates-page button,
+.updates-page select,
+.deb-core button,
+.deb-core input,
+.deb-mode button {
+  font-family: inherit;
+}
+
+/* --------------------------------------------------------------------------
+   2. Служебные элементы: sr-only, спиннер, анимации
+   -------------------------------------------------------------------------- */
+
+.log-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.log-spinner {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  opacity: 0.85;
+  animation: log-spin 0.7s linear infinite;
+}
+
+@keyframes log-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes log-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes log-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes deb-mode-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Заголовки страниц
+   -------------------------------------------------------------------------- */
+
+.store-head,
+.components-head,
+.updates-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-bottom: 20px;
+}
+
+.store-head-text,
+.components-head-text,
+.updates-head-text {
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.store-title,
+.components-title,
+.updates-title {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.16;
+  font-weight: 600;
+  color: var(--store-text);
+  overflow-wrap: anywhere;
+}
+
+.store-subtitle,
+.components-subtitle,
+.updates-subtitle {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--store-text-2);
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+}
+
+.store-head-actions,
+.components-head-actions,
+.updates-head-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 32px;
+}
+
+/* --------------------------------------------------------------------------
+   4. Кнопки
+   -------------------------------------------------------------------------- */
+
+.store-btn,
+.components-btn,
+.updates-btn,
+.deb-btn,
+.log-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  color: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.store-btn .glyph,
+.components-btn .glyph,
+.updates-btn .glyph,
+.deb-btn .glyph,
+.log-btn .glyph {
+  flex: none;
+}
+
+.store-btn:active:not(:disabled),
+.components-btn:active:not(:disabled),
+.updates-btn:active:not(:disabled),
+.deb-btn:active:not(:disabled),
+.log-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.store-btn:disabled,
+.components-btn:disabled,
+.updates-btn:disabled,
+.deb-btn:disabled,
+.log-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.store-btn[aria-busy="true"]:disabled,
+.components-btn[aria-busy="true"]:disabled,
+.updates-btn[aria-busy="true"]:disabled,
+.deb-btn[aria-busy="true"]:disabled {
+  opacity: 0.82;
+}
+
+.store-btn:focus-visible,
+.components-btn:focus-visible,
+.updates-btn:focus-visible,
+.deb-btn:focus-visible,
+.log-btn:focus-visible,
+.store-chip:focus-visible,
+.store-search-clear:focus-visible,
+.store-check input:focus-visible,
+.log-close:focus-visible,
+.deb-mode-theme:focus-visible {
+  outline: 2px solid var(--focus, #005a9e);
+  outline-offset: 2px;
+}
+
+/* Основное действие */
+.store-btn-primary,
+.components-btn-primary,
+.updates-btn-primary,
+.log-btn-primary {
+  background: var(--store-accent);
+  color: var(--store-accent-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.store-btn-primary:hover:not(:disabled),
+.components-btn-primary:hover:not(:disabled),
+.updates-btn-primary:hover:not(:disabled),
+.log-btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--store-accent) 86%, var(--store-accent-text));
+}
+
+.deb-btn-primary {
+  background: var(--deb-c-accent);
+  color: var(--deb-c-accent-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.deb-btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--deb-c-accent) 86%, var(--deb-c-accent-text));
+}
+
+/* Второстепенное действие */
+.store-btn-secondary,
+.components-btn-secondary,
+.updates-btn-secondary,
+.log-btn-secondary {
+  background: var(--store-well);
+  border-color: var(--store-stroke-strong);
+  color: var(--store-text);
+}
+
+.store-btn-secondary:hover:not(:disabled),
+.components-btn-secondary:hover:not(:disabled),
+.updates-btn-secondary:hover:not(:disabled),
+.log-btn-secondary:hover:not(:disabled) {
+  background: var(--store-well-strong);
+}
+
+.deb-btn-secondary {
+  background: var(--deb-c-secondary-bg);
+  border-color: var(--deb-c-stroke-strong);
+  color: var(--deb-c-text);
+}
+
+.deb-btn-secondary:hover:not(:disabled) {
+  background: var(--deb-c-secondary-bg-hover);
+}
+
+/* Тихая кнопка без рамки (журнал, «Скрыть») */
+.store-btn-ghost,
+.components-btn-ghost,
+.updates-btn-ghost,
+.log-btn-ghost {
+  background: transparent;
+  color: var(--store-text-2);
+  padding: 0 10px;
+}
+
+.store-btn-ghost:hover:not(:disabled),
+.components-btn-ghost:hover:not(:disabled),
+.updates-btn-ghost:hover:not(:disabled),
+.log-btn-ghost:hover:not(:disabled) {
+  background: var(--store-hover);
+  color: var(--store-text);
+}
+
+/* Удаление: спокойная рамка, красный акцент только при наведении */
+.store-btn-quiet,
+.components-btn-quiet {
+  background: transparent;
+  border-color: var(--store-stroke-strong);
+  color: var(--store-text);
+}
+
+.store-btn-quiet:hover:not(:disabled),
+.components-btn-quiet:hover:not(:disabled) {
+  background: rgba(var(--store-danger-rgb), 0.1);
+  border-color: rgba(var(--store-danger-rgb), 0.42);
+  color: var(--store-danger-ink);
+}
+
+/* --------------------------------------------------------------------------
+   5. Уведомления
+   -------------------------------------------------------------------------- */
+
+.log-alert {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(var(--store-danger-rgb, 196, 43, 28), 0.3);
+  background: rgba(var(--store-danger-rgb, 196, 43, 28), 0.08);
+  background: color-mix(in srgb, #d13438 9%, var(--store-card, transparent));
+  color: var(--store-text, #1b1b1f);
+}
+
+.log-alert-icon {
+  flex: none;
+  display: inline-flex;
+  margin-top: 1px;
+  color: var(--store-danger, #c42b1c);
+  color: color-mix(in srgb, #d13438 74%, var(--store-text, #1b1b1f));
+}
+
+.log-alert-text {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.log-alert-title {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--store-text, #1b1b1f);
+  overflow-wrap: anywhere;
+}
+
+.log-alert-detail {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--store-text-2, #4a4c55);
+  overflow-wrap: anywhere;
+}
+
+.log-alert-actions {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* --------------------------------------------------------------------------
+   6. Модальное окно журнала
+   -------------------------------------------------------------------------- */
+
+.log-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(8, 10, 16, 0.44);
+  animation: log-fade-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.log-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 100%);
+  max-height: 100%;
+  border-radius: 16px;
+  border: 1px solid var(--store-stroke-strong, rgba(0, 0, 0, 0.16));
+  background: var(--store-menu, rgba(249, 249, 251, 0.97));
+  color: var(--store-text, #1b1b1f);
+  box-shadow: var(--store-shadow, 0 24px 56px rgba(0, 0, 0, 0.28));
+  overflow: hidden;
+  animation: log-rise-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.log-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 18px 16px 12px 20px;
+}
+
+.log-head-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.log-title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--store-text, #1b1b1f);
+  overflow-wrap: anywhere;
+}
+
+.log-state {
+  margin: 3px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--store-text-2, #4a4c55);
+}
+
+.log-state::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--store-muted, #6b6d78);
+}
+
+.log-state.is-running::before {
+  background: var(--store-accent, #0067c0);
+}
+
+.log-state.is-done {
+  color: var(--store-ok-ink, #0f7b3f);
+}
+
+.log-state.is-done::before {
+  background: currentColor;
+}
+
+.log-state.is-error {
+  color: var(--store-danger-ink, #a4261a);
+}
+
+.log-state.is-error::before {
+  background: currentColor;
+}
+
+.log-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--store-text-2, #4a4c55);
+  cursor: pointer;
+  transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.log-close:hover {
+  background: var(--store-hover, rgba(0, 0, 0, 0.06));
+  color: var(--store-text, #1b1b1f);
+}
+
+.log-body {
+  flex: none;
+  height: clamp(150px, 34vh, 300px);
+  margin: 0 20px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--store-stroke, rgba(0, 0, 0, 0.09));
+  background: var(--store-well, rgba(127, 127, 127, 0.09));
+  overflow-y: auto;
+  overflow-x: hidden;
+  font-family: var(--store-mono, ui-monospace, monospace);
+  font-size: 12.5px;
+  line-height: 20px;
+  color: var(--store-text-2, #4a4c55);
+  scrollbar-width: thin;
+  scrollbar-color: var(--store-stroke-strong, rgba(0, 0, 0, 0.17)) transparent;
+}
+
+.log-body:focus-visible {
+  outline: 2px solid var(--focus, #005a9e);
+  outline-offset: -2px;
+}
+
+.log-placeholder {
+  margin: 0;
+  color: var(--store-muted, #6b6d78);
+}
+
+.log-line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.log-line-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(var(--store-danger-rgb, 196, 43, 28), 0.25);
+  color: var(--store-danger-ink, #a4261a);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.log-line-error .glyph {
+  flex: none;
+  margin-top: 2px;
+}
+
+.log-line-error span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.log-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px 18px;
+}
+
+.log-meta {
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--store-muted, #6b6d78);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   7. Winly Store
+   -------------------------------------------------------------------------- */
+
+.store-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 14px 16px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--store-stroke);
+  background: var(--store-card);
+}
+
+.store-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.store-search {
+  position: relative;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.store-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  margin-top: -8px;
+  color: var(--store-muted);
+  pointer-events: none;
+}
+
+.store-search-input {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  padding: 0 36px;
+  border-radius: 8px;
+  border: 1px solid var(--store-stroke-strong);
+  background: var(--store-field);
+  color: var(--store-text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  transition:
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.store-search-input::placeholder {
+  color: var(--store-muted);
+  opacity: 1;
+}
+
+.store-search-input:hover {
+  border-color: var(--store-muted);
+}
+
+.store-search-input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.store-search-input::-webkit-search-cancel-button,
+.store-search-input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+.store-search-clear {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--store-muted);
+  cursor: pointer;
+  transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.store-search-clear:hover {
+  background: var(--store-hover);
+  color: var(--store-text);
+}
+
+.store-select-wrap {
+  position: relative;
+  flex: 0 1 228px;
+  min-width: 190px;
+}
+
+.store-select {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  padding: 0 34px 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--store-stroke-strong);
+  background: var(--store-field);
+  color: var(--store-text);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 20px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.store-select:hover {
+  border-color: var(--store-muted);
+}
+
+.store-select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.store-select-chevron {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  margin-top: -7px;
+  color: var(--store-muted);
+  pointer-events: none;
+}
+
+.store-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 4px;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--store-text);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.store-check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--store-accent);
+  cursor: pointer;
+}
+
+.store-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.store-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--store-stroke);
+  background: transparent;
+  color: var(--store-text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.store-chip:hover {
+  background: var(--store-hover);
+  color: var(--store-text);
+}
+
+.store-chip[aria-pressed="true"] {
+  background: var(--store-well);
+  background: color-mix(in srgb, var(--store-accent) 12%, transparent);
+  border-color: var(--store-accent);
+  border-color: color-mix(in srgb, var(--store-accent) 42%, transparent);
+  color: var(--store-text);
+  font-weight: 500;
+}
+
+.store-chip-count {
+  font-family: var(--store-mono);
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--store-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.store-chip[aria-pressed="true"] .store-chip-count {
+  color: var(--store-accent-ink);
+}
+
+.store-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin: 0 2px 12px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--store-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.store-result-dot {
+  color: var(--store-muted);
+}
+
+.store-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+.store-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--store-stroke);
+  background: var(--store-card);
+  color: var(--store-text);
+  transition:
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.store-card:hover {
+  background: var(--store-card-hover);
+  border-color: var(--store-stroke-strong);
+}
+
+.store-card.is-pending {
+  border-color: var(--store-stroke-strong);
+  border-color: color-mix(in srgb, var(--store-accent) 48%, var(--store-stroke));
+}
+
+.store-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.store-card-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.store-card-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.store-card-name {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--store-text);
+  overflow-wrap: anywhere;
+}
+
+.store-card-summary {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--store-text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.store-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--store-stroke);
+}
+
+.store-card-meta-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.store-card-meta dt {
+  flex: none;
+  width: 60px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--store-muted);
+}
+
+.store-card-meta dd {
+  margin: 0;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--store-text-2);
+  overflow-wrap: anywhere;
+}
+
+.store-card-meta dd.store-mono {
+  font-family: var(--store-mono);
+  font-size: 12px;
+  color: var(--store-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.store-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 32px;
+  margin-top: auto;
+}
+
+.store-card-foot .store-btn {
+  min-width: 108px;
+  margin-left: auto;
+}
+
+.store-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px 0 7px;
+  border-radius: 6px;
+  background: var(--store-well);
+  background: color-mix(in srgb, var(--store-accent) 11%, transparent);
+  color: var(--store-accent-ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.store-badge .glyph {
+  flex: none;
+}
+
+/* Загрузка и пустые состояния */
+.store-loading,
+.components-loading,
+.updates-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 44px 24px;
+  border-radius: 14px;
+  border: 1px solid var(--store-stroke);
+  background: var(--store-card);
+  color: var(--store-text-2);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.store-empty,
+.updates-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 44px 24px 48px;
+  border-radius: 14px;
+  border: 1px solid var(--store-stroke);
+  background: var(--store-card);
+  text-align: center;
+}
+
+.store-empty-icon,
+.updates-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: var(--store-well);
+  background: color-mix(in srgb, var(--store-accent) 12%, transparent);
+  color: var(--store-accent-ink);
+}
+
+.store-empty-title,
+.updates-empty-title {
+  margin: 0;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--store-text);
+}
+
+.store-empty-text,
+.updates-empty-text {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--store-text-2);
+  overflow-wrap: anywhere;
+}
+
+.store-empty-action {
+  margin-top: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   8. Компоненты
+   -------------------------------------------------------------------------- */
+
+.components-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin: 0 2px 12px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--store-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.components-summary-dot {
+  color: var(--store-muted);
+}
+
+.components-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+.components-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--store-stroke);
+  background: var(--store-card);
+  color: var(--store-text);
+  transition:
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.components-card:hover {
+  background: var(--store-card-hover);
+  border-color: var(--store-stroke-strong);
+}
+
+.components-card.is-pending {
+  border-color: var(--store-stroke-strong);
+  border-color: color-mix(in srgb, var(--store-accent) 48%, var(--store-stroke));
+}
+
+.components-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.components-card-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.components-card-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.components-card-name {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--store-text);
+  overflow-wrap: anywhere;
+}
+
+.components-card-summary {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--store-text-2);
+  overflow-wrap: anywhere;
+}
+
+.components-packages {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.components-package {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--store-stroke);
+  background: var(--store-well);
+  color: var(--store-text-2);
+  font-family: var(--store-mono);
+  font-size: 11.5px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+
+.components-package[data-missing="true"] {
+  border-style: dashed;
+  border-color: var(--store-stroke-strong);
+  background: transparent;
+  color: var(--store-muted);
+}
+
+.components-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-height: 32px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--store-stroke);
+}
+
+.components-card-foot .components-btn {
+  min-width: 116px;
+  margin-left: auto;
+}
+
+.components-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--store-text-2);
+  white-space: nowrap;
+}
+
+.components-status-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--store-stroke-strong);
+  background: transparent;
+}
+
+.components-status.is-installed {
+  color: var(--store-text);
+  font-weight: 500;
+}
+
+.components-status.is-installed .components-status-dot {
+  border-color: var(--store-accent);
+  background: var(--store-accent);
+}
+
+.components-status.is-partial .components-status-dot {
+  border-color: var(--store-accent);
+  background: linear-gradient(to top, var(--store-accent) 50%, transparent 50%);
+}
+
+.components-status.is-missing {
+  color: var(--store-muted);
+}
+
+/* --------------------------------------------------------------------------
+   9. Центр обновлений
+   -------------------------------------------------------------------------- */
+
+.updates-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--store-stroke);
+  background: var(--store-card);
+}
+
+.updates-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 36px;
+  flex: 1 1 320px;
+  min-width: 0;
+  margin: 0;
+}
+
+.updates-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.updates-meta dt {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--store-muted);
+}
+
+.updates-meta dd {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--store-text);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.updates-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.updates-actions .updates-btn {
+  height: 36px;
+  padding: 0 14px;
+}
+
+.updates-count {
+  margin: 0 2px 8px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--store-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.updates-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 14px;
+  border: 1px solid var(--store-stroke);
+  background: var(--store-card);
+  overflow: hidden;
+}
+
+.updates-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 24px;
+  row-gap: 3px;
+  padding: 13px 16px 14px;
+}
+
+.updates-row + .updates-row {
+  border-top: 1px solid var(--store-stroke);
+}
+
+.updates-package {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--store-mono);
+  font-size: 13.5px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--store-text);
+  overflow-wrap: anywhere;
+}
+
+.updates-versions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 1px 8px;
+  margin: 0;
+  min-width: 0;
+  font-family: var(--store-mono);
+  font-size: 12.5px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.updates-old {
+  color: var(--store-muted);
+}
+
+.updates-arrow {
+  color: var(--store-muted);
+}
+
+.updates-new {
+  color: var(--store-accent-ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.updates-description {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--store-text-2);
+  overflow-wrap: anywhere;
+}
+
+.updates-empty-note {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--store-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   10. Установщик .deb: токены и каркас
+   -------------------------------------------------------------------------- */
+
+.deb-core {
+  --deb-c-text: var(--deb-text, var(--text, #1b1b1f));
+  --deb-c-text-2: var(--deb-text-2, var(--text-2, #4a4c55));
+  --deb-c-muted: var(--deb-muted, var(--muted, #6b6d78));
+  --deb-c-well: var(--deb-well, rgba(127, 127, 127, 0.09));
+  --deb-c-well-strong: var(--deb-well-strong, rgba(127, 127, 127, 0.14));
+  --deb-c-stroke: var(--deb-stroke, var(--stroke, rgba(0, 0, 0, 0.1)));
+  --deb-c-stroke-strong: var(--deb-stroke-strong, var(--stroke-strong, rgba(0, 0, 0, 0.18)));
+  --deb-c-field: var(--deb-field, var(--hover, rgba(127, 127, 127, 0.08)));
+  --deb-c-field-hover: var(--deb-field-hover, var(--hover, rgba(127, 127, 127, 0.12)));
+  --deb-c-accent: var(--deb-accent, var(--accent, #0067c0));
+  --deb-c-accent-ink: var(--deb-accent-ink, var(--accent-text, #005a9e));
+  --deb-c-accent-text: var(--deb-accent-text, var(--accent-ink, #ffffff));
+  --deb-c-danger: var(--deb-danger, #c42b1c);
+  --deb-c-danger-rgb: var(--deb-danger-rgb, 196, 43, 28);
+  --deb-c-ok: var(--deb-ok, #0f7b3f);
+  --deb-c-secondary-bg: var(--deb-secondary-bg, var(--hover, rgba(127, 127, 127, 0.08)));
+  --deb-c-secondary-bg-hover: var(--deb-secondary-bg-hover, var(--hover, rgba(127, 127, 127, 0.13)));
+  --deb-c-focus: var(--deb-accent-ink, var(--accent-ink, #005a9e));
+  --deb-c-mono: "Cascadia Mono", "Cascadia Code", "JetBrains Mono", "Consolas", "DejaVu Sans Mono", ui-monospace,
+    monospace;
+  --focus: var(--deb-c-focus);
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  color: var(--deb-c-text);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+/* Поле пути */
+
+.deb-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.deb-field-label {
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--deb-c-text-2);
+}
+
+.deb-path-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.deb-path-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.deb-path-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  margin-top: -8px;
+  color: var(--deb-c-muted);
+  pointer-events: none;
+}
+
+.deb-path-input {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  padding: 0 12px 0 34px;
+  border-radius: 8px;
+  border: 1px solid var(--deb-c-stroke-strong);
+  background: var(--deb-c-field);
+  color: var(--deb-c-text);
+  font-family: var(--deb-c-mono);
+  font-size: 12.5px;
+  line-height: 20px;
+  transition:
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.deb-path-input::placeholder {
+  color: var(--deb-c-muted);
+  font-family: "Segoe UI Variable Text", "Segoe UI", "Inter", "Noto Sans", system-ui, sans-serif;
+  font-size: 13px;
+  opacity: 1;
+}
+
+.deb-path-input:hover:not(:disabled) {
+  background: var(--deb-c-field-hover);
+}
+
+.deb-path-input:focus-visible {
+  outline: 2px solid var(--focus, #005a9e);
+  outline-offset: 1px;
+}
+
+.deb-path-input:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+
+.deb-field .deb-btn {
+  height: 36px;
+}
+
+.deb-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--deb-c-muted);
+}
+
+.deb-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(var(--deb-c-danger-rgb), 0.34);
+  background: rgba(var(--deb-c-danger-rgb), 0.1);
+  color: var(--deb-c-text);
+  font-size: 12.5px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.deb-alert .glyph {
+  flex: none;
+  margin-top: 1px;
+  color: var(--deb-c-danger);
+}
+
+.deb-alert span {
+  min-width: 0;
+}
+
+/* Карточка метаданных */
+
+.deb-meta-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--deb-c-stroke);
+  background: var(--deb-c-well);
+}
+
+.deb-meta-tile {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--deb-c-well-strong);
+  background: color-mix(in srgb, var(--deb-c-accent) 14%, transparent);
+  color: var(--deb-c-accent-ink);
+}
+
+.deb-meta-loading .deb-meta-tile,
+.deb-meta-empty .deb-meta-tile {
+  background: var(--deb-c-well-strong);
+  color: var(--deb-c-text-2);
+}
+
+.deb-meta-message {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--deb-c-text-2);
+}
+
+.deb-meta-empty-text {
+  min-width: 0;
+  align-self: center;
+}
+
+.deb-meta-empty-title {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--deb-c-text);
+}
+
+.deb-meta-empty-note {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--deb-c-text-2);
+  overflow-wrap: anywhere;
+}
+
+.deb-details {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px 14px;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.deb-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.deb-detail-half {
+  grid-column: span 2;
+}
+
+.deb-detail-full {
+  grid-column: 1 / -1;
+}
+
+.deb-detail dt {
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  color: var(--deb-c-muted);
+}
+
+.deb-detail dd {
+  margin: 0;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--deb-c-text);
+  overflow-wrap: anywhere;
+}
+
+.deb-detail dd.deb-mono {
+  font-family: var(--deb-c-mono);
+  font-size: 12px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.deb-detail dd.deb-detail-package {
+  font-family: var(--deb-c-mono);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.deb-detail dd.deb-empty-value {
+  color: var(--deb-c-muted);
+}
+
+.deb-detail dd.deb-detail-description {
+  color: var(--deb-c-text-2);
+}
+
+.deb-detail dd.deb-detail-path {
+  color: var(--deb-c-text-2);
+  word-break: break-all;
+}
+
+/* Действие и статус */
+
+.deb-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 36px;
+}
+
+.deb-install-btn {
+  height: 36px;
+  padding: 0 18px;
+  font-size: 13.5px;
+}
+
+.deb-success,
+.deb-failure {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.deb-success {
+  color: var(--deb-c-ok);
+  font-weight: 500;
+}
+
+.deb-failure {
+  color: var(--deb-c-danger);
+  align-items: flex-start;
+}
+
+.deb-success .glyph,
+.deb-failure .glyph {
+  flex: none;
+}
+
+.deb-failure .glyph {
+  margin-top: 1px;
+}
+
+/* Журнал установки */
+
+.deb-log {
+  min-width: 0;
+  border-radius: 12px;
+  border: 1px solid var(--deb-c-stroke);
+  background: var(--deb-c-well);
+  overflow: hidden;
+}
+
+.deb-log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px 5px;
+}
+
+.deb-log-title {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--deb-c-text-2);
+}
+
+.deb-log-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--deb-c-accent-ink);
+}
+
+.deb-log-status .log-spinner {
+  width: 12px;
+  height: 12px;
+  border-width: 1.5px;
+}
+
+.deb-log-body {
+  height: 84px;
+  padding: 0 12px 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  font-family: var(--deb-c-mono);
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--deb-c-text-2);
+  scrollbar-width: thin;
+  scrollbar-color: var(--deb-c-stroke-strong) transparent;
+}
+
+.deb-log-body:focus-visible {
+  outline: 2px solid var(--focus, #005a9e);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+.deb-log-line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.deb-log-line.is-err {
+  color: var(--deb-c-danger);
+}
+
+.deb-log-empty {
+  margin: 0;
+  color: var(--deb-c-muted);
+}
+
+/* --------------------------------------------------------------------------
+   11. Полноэкранный режим установщика .deb
+   -------------------------------------------------------------------------- */
+
+.deb-mode {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  padding: 24px;
+  overflow: auto;
+  background: var(--deb-base, #0b1220);
+  color: var(--deb-text, #f2f4f8);
+  font-family: "Segoe UI Variable Text", "Segoe UI", "Inter", "Noto Sans", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  scrollbar-width: thin;
+}
+
+.deb-mode[data-mode="dark"] {
+  --deb-base: #080c15;
+  --deb-text: #f2f4f8;
+  --deb-text-2: #bcc2d0;
+  --deb-muted: #8d95a8;
+  --deb-well: rgba(255, 255, 255, 0.045);
+  --deb-well-strong: rgba(255, 255, 255, 0.09);
+  --deb-stroke: rgba(255, 255, 255, 0.09);
+  --deb-stroke-strong: rgba(255, 255, 255, 0.18);
+  --deb-field: rgba(255, 255, 255, 0.06);
+  --deb-field-hover: rgba(255, 255, 255, 0.1);
+  --deb-ring: rgba(255, 255, 255, 0.07);
+  --deb-card-bg: linear-gradient(180deg, rgba(30, 35, 49, 0.68) 0%, rgba(18, 22, 33, 0.74) 100%);
+  --deb-card-border: rgba(255, 255, 255, 0.12);
+  --deb-card-shadow:
+    0 32px 72px rgba(2, 6, 16, 0.55),
+    0 2px 10px rgba(2, 6, 16, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --deb-secondary-bg: rgba(255, 255, 255, 0.07);
+  --deb-secondary-bg-hover: rgba(255, 255, 255, 0.13);
+  --deb-danger: #ff9aa5;
+  --deb-danger-rgb: 255, 120, 132;
+  --deb-ok: #7be0b0;
+  --deb-ok-rgb: 123, 224, 176;
+  --deb-scroll: rgba(255, 255, 255, 0.2);
+  --deb-accent: var(--accent, #4cc2ff);
+  --deb-accent-ink: var(--accent-text, #7cd3ff);
+  --deb-accent-text: var(--accent-ink, #06121f);
+  --focus: var(--deb-accent-ink);
+}
+
+.deb-mode[data-mode="light"] {
+  --deb-base: #eaf0f8;
+  --deb-text: #171a21;
+  --deb-text-2: #4a5062;
+  --deb-muted: #687085;
+  --deb-well: rgba(20, 32, 60, 0.04);
+  --deb-well-strong: rgba(20, 32, 60, 0.075);
+  --deb-stroke: rgba(18, 28, 52, 0.1);
+  --deb-stroke-strong: rgba(18, 28, 52, 0.18);
+  --deb-field: rgba(255, 255, 255, 0.7);
+  --deb-field-hover: rgba(255, 255, 255, 0.94);
+  --deb-ring: rgba(18, 30, 60, 0.07);
+  --deb-card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(247, 250, 254, 0.72) 100%);
+  --deb-card-border: rgba(255, 255, 255, 0.9);
+  --deb-card-shadow:
+    0 26px 60px rgba(26, 42, 80, 0.16),
+    0 2px 8px rgba(26, 42, 80, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --deb-secondary-bg: rgba(255, 255, 255, 0.72);
+  --deb-secondary-bg-hover: rgba(255, 255, 255, 0.98);
+  --deb-danger: #b42318;
+  --deb-danger-rgb: 196, 43, 28;
+  --deb-ok: #0f7b3f;
+  --deb-ok-rgb: 15, 123, 63;
+  --deb-scroll: rgba(18, 28, 52, 0.24);
+  --deb-accent: var(--accent, #0067c0);
+  --deb-accent-ink: var(--accent-text, #005a9e);
+  --deb-accent-text: var(--accent-text, #ffffff);
+  --focus: var(--deb-accent-ink);
+}
+
+.deb-mode-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(158deg, #070b13 0%, #0c1524 46%, #070a12 100%);
+}
+
+.deb-mode[data-mode="dark"] .deb-mode-bg {
+  background:
+    radial-gradient(
+      58% 72% at 12% 4%,
+      color-mix(in srgb, var(--deb-accent) 44%, transparent) 0%,
+      transparent 64%
+    ),
+    radial-gradient(
+      52% 64% at 94% 98%,
+      color-mix(in srgb, var(--deb-accent) 30%, transparent) 0%,
+      transparent 66%
+    ),
+    radial-gradient(
+      40% 52% at 84% 0%,
+      color-mix(in srgb, var(--deb-accent) 16%, transparent) 0%,
+      transparent 70%
+    ),
+    linear-gradient(158deg, #070b13 0%, #0c1524 46%, #070a12 100%);
+}
+
+.deb-mode[data-mode="light"] .deb-mode-bg {
+  background: linear-gradient(158deg, #eaf1fa 0%, #f5f7fb 48%, #e6edf8 100%);
+  background:
+    radial-gradient(
+      58% 72% at 10% 2%,
+      color-mix(in srgb, var(--deb-accent) 24%, transparent) 0%,
+      transparent 64%
+    ),
+    radial-gradient(
+      50% 62% at 94% 100%,
+      color-mix(in srgb, var(--deb-accent) 18%, transparent) 0%,
+      transparent 66%
+    ),
+    linear-gradient(158deg, #eaf1fa 0%, #f5f7fb 48%, #e6edf8 100%);
+}
+
+.deb-mode-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid var(--deb-ring);
+}
+
+.deb-mode-ring-a {
+  width: 720px;
+  height: 720px;
+  top: -330px;
+  right: -200px;
+}
+
+.deb-mode-ring-b {
+  width: 1040px;
+  height: 1040px;
+  top: -490px;
+  right: -360px;
+  opacity: 0.7;
+}
+
+.deb-mode-ring-c {
+  width: 560px;
+  height: 560px;
+  bottom: -320px;
+  left: -180px;
+  opacity: 0.8;
+}
+
+.deb-mode-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 880px;
+  max-height: 100%;
+  padding: 24px 28px 26px;
+  border-radius: 20px;
+  border: 1px solid var(--deb-card-border, rgba(255, 255, 255, 0.12));
+  background: var(--deb-card-bg, rgba(24, 28, 40, 0.7));
+  box-shadow: var(--deb-card-shadow, 0 30px 70px rgba(2, 6, 16, 0.5));
+  -webkit-backdrop-filter: blur(26px) saturate(135%);
+  backdrop-filter: blur(26px) saturate(135%);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--deb-scroll, rgba(255, 255, 255, 0.2)) transparent;
+  animation: deb-mode-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.deb-mode[data-edition="10"] .deb-mode-card {
+  border-radius: 10px;
+}
+
+.deb-mode[data-edition="10"] .deb-core {
+  --deb-radius: 6px;
+}
+
+.deb-mode[data-edition="10"] .deb-core .deb-btn,
+.deb-mode[data-edition="10"] .deb-core .deb-path-input {
+  border-radius: 6px;
+}
+
+.deb-mode-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.deb-mode-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.deb-mode-logo {
+  flex: none;
+  display: block;
+  width: 42px;
+  height: 42px;
+}
+
+.deb-mode-titles {
+  min-width: 0;
+}
+
+.deb-mode-title {
+  margin: 0;
+  font-size: 23px;
+  line-height: 28px;
+  font-weight: 600;
+  color: var(--deb-text, #f2f4f8);
+  overflow-wrap: anywhere;
+}
+
+.deb-mode-meta {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 16px;
+  color: var(--deb-muted, #8d95a8);
+  font-variant-numeric: tabular-nums;
+}
+
+.deb-mode-theme {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1px solid var(--deb-stroke-strong, rgba(255, 255, 255, 0.18));
+  background: var(--deb-secondary-bg, rgba(255, 255, 255, 0.07));
+  color: var(--deb-text-2, #bcc2d0);
+  cursor: pointer;
+  transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.deb-mode-theme:hover:not(:disabled) {
+  background: var(--deb-secondary-bg-hover, rgba(255, 255, 255, 0.13));
+  color: var(--deb-text, #f2f4f8);
+}
+
+.deb-mode-theme:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.deb-mode-theme:focus-visible {
+  outline: 2px solid var(--focus, #7cd3ff);
+  outline-offset: 2px;
+}
+
+.deb-mode-error {
+  margin: -6px 0 0;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--deb-danger, #ff9aa5);
+  overflow-wrap: anywhere;
+}
+
+/* --------------------------------------------------------------------------
+   12. Адаптив
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  .store-page,
+  .components-page,
+  .updates-page {
+    padding: 20px 16px 32px;
+  }
+
+  .store-title,
+  .components-title,
+  .updates-title {
+    font-size: 26px;
+  }
+
+  .updates-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .updates-versions {
+    justify-content: flex-start;
+  }
+
+  .updates-actions {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .updates-actions .updates-btn {
+    flex: 1 1 auto;
+  }
+
+  .log-alert-actions {
+    margin-left: 0;
+  }
+
+  .log-backdrop {
+    padding: 12px;
+  }
+
+  .log-head {
+    padding: 16px 12px 10px 16px;
+  }
+
+  .log-body {
+    margin: 0 16px;
+  }
+
+  .log-foot {
+    padding: 12px 16px 16px;
+  }
+
+  .deb-mode {
+    padding: 16px;
+  }
+
+  .deb-mode-card {
+    padding: 20px 18px 22px;
+    border-radius: 16px;
+  }
+
+  .deb-mode-title {
+    font-size: 20px;
+    line-height: 25px;
+  }
+
+  .deb-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .deb-path-row .deb-path-input-wrap {
+    flex-basis: 100%;
+  }
+
+  .deb-path-row .deb-btn {
+    flex: 1 1 auto;
+  }
+
+  .deb-meta-card {
+    flex-direction: column;
+  }
+
+  .updates-actions .updates-btn {
+    flex-basis: 100%;
+  }
+
+  .store-select-wrap {
+    flex: 1 1 100%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   13. Уважение к prefers-reduced-motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .log-spinner {
+    animation: none;
+  }
+
+  .log-backdrop,
+  .log-dialog,
+  .deb-mode-card {
+    animation: none;
+  }
+
+  .store-btn,
+  .components-btn,
+  .updates-btn,
+  .deb-btn,
+  .log-btn,
+  .store-chip,
+  .store-search-clear,
+  .store-search-input,
+  .store-select,
+  .store-card,
+  .components-card,
+  .deb-path-input,
+  .deb-mode-theme,
+  .log-close {
+    transition: none;
+  }
+
+  .store-btn:active:not(:disabled),
+  .components-btn:active:not(:disabled),
+  .updates-btn:active:not(:disabled),
+  .deb-btn:active:not(:disabled),
+  .log-btn:active:not(:disabled) {
+    transform: none;
+  }
+}

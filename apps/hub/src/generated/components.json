@@ -1,0 +1,156 @@
+[
+  {
+    "id": "wine",
+    "name": "Wine и Windows-приложения",
+    "summary": "Wine 10 x64, winetricks, интеграция .exe и наши скрипты DXVK/VKD3D-Proton",
+    "icon": "games",
+    "packages": [
+      "wine",
+      "wine64",
+      "winetricks",
+      "winly-wine"
+    ]
+  },
+  {
+    "id": "office",
+    "name": "Офисный пакет",
+    "summary": "LibreOffice: документы, таблицы, презентации, проверка орфографии",
+    "icon": "office",
+    "packages": [
+      "libreoffice",
+      "libreoffice-l10n-ru",
+      "hunspell-ru"
+    ]
+  },
+  {
+    "id": "graphics",
+    "name": "Графика и дизайн",
+    "summary": "GIMP, Inkscape и Krita для растровой и векторной графики",
+    "icon": "paint",
+    "packages": [
+      "gimp",
+      "inkscape",
+      "krita"
+    ]
+  },
+  {
+    "id": "video",
+    "name": "Видеомонтаж и стриминг",
+    "summary": "Kdenlive, OBS Studio и HandBrake",
+    "icon": "video",
+    "packages": [
+      "kdenlive",
+      "obs-studio",
+      "handbrake"
+    ]
+  },
+  {
+    "id": "audio",
+    "name": "Музыка и звук",
+    "summary": "Audacity, LMMS и Ardour для записи, монтажа и музыки",
+    "icon": "music",
+    "packages": [
+      "audacity",
+      "lmms",
+      "ardour"
+    ]
+  },
+  {
+    "id": "development",
+    "name": "Инструменты разработчика",
+    "summary": "Компиляторы, CMake, Git, Python venv, Rust из Debian, Qt Creator и Code::Blocks",
+    "icon": "code",
+    "packages": [
+      "build-essential",
+      "git",
+      "cmake",
+      "python3-venv",
+      "rustc",
+      "cargo",
+      "codeblocks",
+      "qtcreator"
+    ]
+  },
+  {
+    "id": "containers",
+    "name": "Контейнеры и виртуальные машины",
+    "summary": "Docker, Podman, Distrobox и Virtual Machine Manager",
+    "icon": "code",
+    "packages": [
+      "docker.io",
+      "podman",
+      "distrobox",
+      "virt-manager"
+    ]
+  },
+  {
+    "id": "games",
+    "name": "Игры и Proton",
+    "summary": "Steam Installer, Lutris и игровая библиотека",
+    "icon": "games",
+    "packages": [
+      "steam-installer",
+      "lutris",
+      "wine64"
+    ]
+  },
+  {
+    "id": "communication",
+    "name": "Почта и общение",
+    "summary": "Thunderbird, Pidgin, HexChat и Remmina",
+    "icon": "chat",
+    "packages": [
+      "thunderbird",
+      "pidgin",
+      "hexchat",
+      "remmina"
+    ]
+  },
+  {
+    "id": "education",
+    "name": "Наука и образование",
+    "summary": "Stellarium, GeoGebra, KiCad и FreeCAD",
+    "icon": "education",
+    "packages": [
+      "stellarium",
+      "geogebra",
+      "kicad",
+      "freecad"
+    ]
+  },
+  {
+    "id": "security",
+    "name": "Безопасность и приватность",
+    "summary": "KeePassXC, Gufw, Firejail и ClamTk",
+    "icon": "security",
+    "packages": [
+      "keepassxc",
+      "gufw",
+      "firejail",
+      "clamtk"
+    ]
+  },
+  {
+    "id": "backup",
+    "name": "Резервное копирование",
+    "summary": "Back In Time, Déjà Dup, BorgBackup и Restic",
+    "icon": "download",
+    "packages": [
+      "backintime-qt",
+      "deja-dup",
+      "borgbackup",
+      "restic"
+    ]
+  },
+  {
+    "id": "browsers",
+    "name": "Дополнительные браузеры",
+    "summary": "Chromium, GNOME Web и qutebrowser в дополнение к Firefox ESR",
+    "icon": "browser",
+    "packages": [
+      "chromium",
+      "epiphany-browser",
+      "qutebrowser"
+    ]
+  }
+]

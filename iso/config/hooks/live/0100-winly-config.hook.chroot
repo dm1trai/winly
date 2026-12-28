@@ -1,0 +1,40 @@
+#!/bin/sh
+set -e
+
+# Rootfs files are copied by the build script and may lose executable bits.
+chmod 0440 /etc/sudoers.d/winly-live 2>/dev/null || true
+for binary in \
+    /usr/bin/winly-session \
+    /usr/bin/winly-settings /usr/bin/winly-store /usr/bin/winly-terminal \
+    /usr/bin/winly-deb-installer /usr/bin/winly-installer /usr/bin/winly-oobe \
+    /usr/bin/winly-shell /usr/bin/winly-wine-setup /usr/bin/winly-wine-run \
+    /usr/lib/winly/winly-helper /usr/lib/winly/winly-installer-helper \
+    /usr/lib/winly/winly-term-hist /usr/lib/winly/winly-notifyd.py; do
+    if [ -e "$binary" ]; then chmod 0755 "$binary"; fi
+done
+
+# Locales, keyboard and timezone for the live user.
+sed -i 's/^# *ru_RU.UTF-8 UTF-8/ru_RU.UTF-8 UTF-8/; s/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen || true
+locale-gen || true
+update-locale LANG=ru_RU.UTF-8 || true
+ln -sf /usr/share/zoneinfo/Asia/Novosibirsk /etc/localtime || true
+printf 'Asia/Novosibirsk\n' > /etc/timezone
+printf 'winly\n' > /etc/hostname
+printf '127.0.0.1 localhost\n127.0.1.1 winly\n::1 localhost ip6-localhost ip6-loopback\n' > /etc/hosts
+
+# System services.
+systemctl enable sddm >/dev/null 2>&1 || true
+systemctl enable NetworkManager >/dev/null 2>&1 || true
+systemctl enable bluetooth >/dev/null 2>&1 || true
+systemctl enable power-profiles-daemon >/dev/null 2>&1 || true
+systemctl set-default graphical.target >/dev/null 2>&1 || true
+
+# Refresh desktop/MIME caches after local packages were installed.
+update-mime-database /usr/share/mime || true
+update-desktop-database /usr/share/applications || true
+gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
+
+# Make sure the Winly session is available even if an upstream package changed the file.
+if [ -f /usr/share/xsessions/winly.desktop ]; then
+    chmod 0644 /usr/share/xsessions/winly.desktop
+fi

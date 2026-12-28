@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Winly X11 session: KWin + custom Electron shell + session helpers.
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ "${WINLY_SESSION_INNER:-0}" != "1" ]; then
+    export WINLY_SESSION_INNER=1
+    exec dbus-run-session -- "$0" "$@"
+fi
+
+export XDG_CURRENT_DESKTOP=Winly
+export XDG_SESSION_DESKTOP=winly
+export KDE_SESSION_VERSION=6
+export KDE_FULL_SESSION=true
+export ELECTRON_OZONE_PLATFORM_HINT=x11
+export QT_QPA_PLATFORM=xcb
+
+mkdir -p "$HOME/.cache" "$HOME/.config/winly" "$HOME/.local/share/winly"
+LOG="$HOME/.cache/winly-session.log"
+exec >>"$LOG" 2>&1
+echo "=== Winly session $(date -u +%FT%TZ) ==="
+
+PRODUCT="$(cat /sys/class/dmi/id/product_name 2>/dev/null || true)"
+if [ "${WINLY_SOFTWARE_RENDERING:-0}" = "1" ] || echo "$PRODUCT" | grep -Eqi 'QEMU|KVM|VirtualBox|VMware|Bochs|Standard PC'; then
+    export WINLY_SOFTWARE_RENDERING=1
+    export LIBGL_ALWAYS_SOFTWARE=1
+    export WEBKIT_DISABLE_DMABUF_RENDERER=1
+    export WEBKIT_DISABLE_COMPOSITING_MODE=1
+    echo "software rendering mode (hardware: $PRODUCT)"
+fi
+
+WM_PID=""
+if command -v kwin_x11 >/dev/null 2>&1; then
+    kwin_x11 --replace &
+    WM_PID=$!
+elif command -v openbox >/dev/null 2>&1; then
+    openbox --replace &
+    WM_PID=$!
+elif command -v xfwm4 >/dev/null 2>&1; then
+    xfwm4 --replace &
+    WM_PID=$!
+fi
+echo "window manager pid=$WM_PID"
+
+for _ in $(seq 1 50); do
+    if xprop -root _NET_SUPPORTING_WM_CHECK 2>/dev/null | grep -q 'window id'; then
+        break
+    fi
+    sleep 0.2
+done
+
+if [ -f /usr/lib/winly/winly-notifyd.py ]; then
+    python3 /usr/lib/winly/winly-notifyd.py &
+fi
+if command -v lxpolkit >/dev/null 2>&1; then
+    lxpolkit &
+fi
+systemctl --user start pipewire wireplumber pipewire-pulse >/dev/null 2>&1 &
+
+SHELL_PID=""
+if [ -x /usr/bin/winly-shell ]; then
+    /usr/bin/winly-shell &
+    SHELL_PID=$!
+    echo "winly-shell pid=$SHELL_PID"
+else
+    echo "ERROR: /usr/bin/winly-shell is missing"
+fi
+
+# First-run helpers. Live media launches the installer; installed system launches OOBE once.
+(
+    sleep 2.5
+    if [ -e /run/live/medium ]; then
+        if [ -x /usr/bin/winly-hub ]; then /usr/bin/winly-hub --mode installer & fi
+    elif [ ! -f "$HOME/.config/winly/oobe-done" ]; then
+        if [ -x /usr/bin/winly-hub ]; then /usr/bin/winly-hub --mode oobe & fi
+    fi
+) &
+
+if [ -n "$SHELL_PID" ]; then
+    wait "$SHELL_PID"
+else
+    # Keep the session alive so SDDM/logind does not immediately end it.
+    while true; do sleep 3600; done
+fi

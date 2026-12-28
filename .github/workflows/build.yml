@@ -1,0 +1,74 @@
+name: Build Winly
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: winly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Debian 13 packages, ISO, QEMU BIOS/UEFI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 210
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: bash scripts/ci-free-space.sh
+
+      - name: Cache Rust, Node and pnpm toolchains
+        uses: actions/cache@v4
+        with:
+          path: .ci-cache
+          key: winly-trixie-rust1.101-node26.15.1-pnpm11.28.5-v1
+          restore-keys: winly-trixie-
+
+      - name: Build .deb packages and ISO in Debian 13 container
+        env:
+          WINLY_PUBLIC_BUILD: "1"
+        run: |
+          set -euo pipefail
+          mkdir -p .ci-cache
+          docker run --privileged --rm \
+            --name winly-build \
+            -v "$PWD:/src" \
+            -v "$PWD/.ci-cache:/cache" \
+            -e WINLY_PUBLIC_BUILD=1 \
+            -e HOST_UID="$(id -u)" \
+            -e HOST_GID="$(id -g)" \
+            -w /src \
+            debian:trixie \
+            bash -lc 'trap "chown -R ${HOST_UID}:${HOST_GID} /src 2>/dev/null || true" EXIT; bash scripts/ci-build.sh'
+          sudo chown -R "$(id -u):$(id -g)" "$PWD"
+          ls -lh dist dist/debs
+
+      - name: Install cosign
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: sigstore/cosign-installer@v3
+
+      - name: Publish GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: bash scripts/publish-release.sh
+
+      - name: Attest build provenance (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/release/Winly-13.8-amd64.iso.zst.part-*
+            dist/release/SHA256SUMS
+            dist/release/*.deb

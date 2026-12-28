@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Run Windows program
+Name[ru]=Запуск Windows-программы
+Comment=Run .exe or .msi with Wine
+Exec=/usr/bin/winly-wine-run %f
+Icon=/usr/share/winly/icons/games-11.svg
+Terminal=false
+NoDisplay=true
+MimeType=application/x-ms-dos-executable;application/x-msi;application/x-msdownload;

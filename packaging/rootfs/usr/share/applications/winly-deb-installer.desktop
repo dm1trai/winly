@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Winly .deb Installer
+Name[ru]=Установка пакетов Debian
+Comment=Graphical installer for local .deb packages
+Exec=env WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1 /usr/bin/winly-hub --mode deb-installer %f
+Icon=/usr/share/winly/logo/winly-mark.svg
+Terminal=false
+MimeType=application/vnd.debian.binary-package;application/x-debian-package;
+Categories=System;PackageManager;
+StartupNotify=true

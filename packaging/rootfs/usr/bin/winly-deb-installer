@@ -1,0 +1,2 @@
+#!/bin/sh
+exec env WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1 /usr/bin/winly-hub --mode deb-installer "$@"

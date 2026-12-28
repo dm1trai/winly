@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1230"/><stop offset="0.38" stop-color="#4e2c77"/><stop offset="0.62" stop-color="#e25e74"/><stop offset="0.8" stop-color="#ffb15c"/><stop offset="1" stop-color="#ffd99b"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff4cd" stop-opacity="1"/><stop offset="0.4" stop-color="#ffc45a" stop-opacity=".85"/><stop offset="1" stop-color="#ff8a5b" stop-opacity="0"/></radialGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="22"/></filter>
+    <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e356e"/><stop offset="1" stop-color="#2a163c"/></linearGradient>
+    <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d225a"/><stop offset="1" stop-color="#140d28"/></linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <circle cx="1240" cy="635" r="290" fill="url(#sun)"/>
+  <circle cx="1240" cy="635" r="104" fill="#fff1c4" opacity=".92" filter="url(#glow)"/>
+  <g fill="#ffe8bb" opacity=".5">
+    <circle cx="360" cy="160" r="2"/><circle cx="520" cy="230" r="1.6"/><circle cx="760" cy="120" r="2"/><circle cx="1560" cy="180" r="2"/><circle cx="1740" cy="120" r="1.7"/><circle cx="1620" cy="290" r="1.4"/>
+  </g>
+  <path d="M0 690 C260 620 410 650 620 700 C810 745 970 655 1200 675 C1430 695 1630 620 1920 660 L1920 1080 L0 1080 Z" fill="url(#m1)" opacity=".86"/>
+  <path d="M0 790 C290 720 540 800 780 780 C1040 758 1220 700 1460 745 C1680 786 1810 760 1920 735 L1920 1080 L0 1080 Z" fill="url(#m2)"/>
+  <path d="M0 900 C320 840 610 900 910 870 C1250 836 1510 890 1920 852 L1920 1080 L0 1080 Z" fill="#0c081b"/>
+  <g fill="none" stroke="#ffdba6" stroke-opacity=".25" stroke-width="2">
+    <path d="M980 720 C1200 740 1450 730 1740 690"/><path d="M1010 760 C1210 780 1480 766 1820 724"/>
+  </g>
+</svg>

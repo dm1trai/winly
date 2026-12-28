@@ -1,0 +1,24 @@
+node_modules/
+.pnpm-store/
+dist/
+build/
+target/
+*.log
+.cache/
+.tools/
+.DS_Store
+Thumbs.db
+apps/hub/src-tauri/gen/
+apps/shell/release/
+apps/hub/src-tauri/target/
+iso/.build/
+iso/live-build/
+vm/disks/
+vm/downloads/
+docs/screenshots/*.tmp.png
+
+
+# Local licensed Windows media overlay (never publish)
+overlays/
+assets/local-media/
+.ci-cache/

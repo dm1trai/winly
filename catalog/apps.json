@@ -1,0 +1,1862 @@
+{
+  "schema": 1,
+  "distribution": "Debian 13 trixie",
+  "categories": {
+    "internet": "Интернет",
+    "development": "Разработка",
+    "graphics": "Графика и фото",
+    "multimedia": "Музыка и видео",
+    "office": "Офис и документы",
+    "games": "Игры",
+    "education": "Наука и учёба",
+    "utilities": "Утилиты и безопасность"
+  },
+  "count": 205,
+  "apps": [
+    {
+      "id": "alacritty",
+      "package": "alacritty",
+      "name": "Alacritty",
+      "category": "development",
+      "icon": "terminal",
+      "summary": "Быстрый GPU-терминал",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "arduino",
+      "package": "arduino",
+      "name": "Arduino IDE",
+      "category": "development",
+      "icon": "code",
+      "summary": "Среда разработки Arduino",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "bluefish",
+      "package": "bluefish",
+      "name": "Bluefish",
+      "category": "development",
+      "icon": "code",
+      "summary": "Редактор для веб-разработки",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "codeblocks",
+      "package": "codeblocks",
+      "name": "Code::Blocks",
+      "category": "development",
+      "icon": "code",
+      "summary": "IDE для C и C++",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "distrobox",
+      "package": "distrobox",
+      "name": "Distrobox",
+      "category": "development",
+      "icon": "terminal",
+      "summary": "Контейнеры с разными дистрибутивами",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "docker.io",
+      "package": "docker.io",
+      "name": "Docker",
+      "category": "development",
+      "icon": "code",
+      "summary": "Контейнерная платформа",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "geany",
+      "package": "geany",
+      "name": "Geany",
+      "category": "development",
+      "icon": "code",
+      "summary": "Лёгкий редактор кода",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "gedit",
+      "package": "gedit",
+      "name": "Gedit",
+      "category": "development",
+      "icon": "notepad",
+      "summary": "Простой редактор текста GNOME",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "git-cola",
+      "package": "git-cola",
+      "name": "Git Cola",
+      "category": "development",
+      "icon": "terminal",
+      "summary": "Графический клиент Git",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "gitg",
+      "package": "gitg",
+      "name": "Gitg",
+      "category": "development",
+      "icon": "terminal",
+      "summary": "Визуальный просмотр истории Git",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "gnome-boxes",
+      "package": "gnome-boxes",
+      "name": "GNOME Boxes",
+      "category": "development",
+      "icon": "code",
+      "summary": "Простые виртуальные машины",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "gnome-terminal",
+      "package": "gnome-terminal",
+      "name": "GNOME Terminal",
+      "category": "development",
+      "icon": "terminal",
+      "summary": "Терминал GNOME",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "emacs",
+      "package": "emacs",
+      "name": "GNU Emacs",
+      "category": "development",
+      "icon": "code",
+      "summary": "Расширяемый редактор и среда",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "jupyter-notebook",
+      "package": "jupyter-notebook",
+      "name": "Jupyter Notebook",
+      "category": "development",
+      "icon": "code",
+      "summary": "Интерактивные блокноты Python",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "kate",
+      "package": "kate",
+      "name": "Kate",
+      "category": "development",
+      "icon": "notepad",
+      "summary": "Продвинутый текстовый редактор KDE",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "kdevelop",
+      "package": "kdevelop",
+      "name": "KDevelop",
+      "category": "development",
+      "icon": "code",
+      "summary": "IDE KDE для C и C++",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "kdiff3",
+      "package": "kdiff3",
+      "name": "KDiff3",
+      "category": "development",
+      "icon": "code",
+      "summary": "Трёхстороннее сравнение и слияние",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "kitty",
+      "package": "kitty",
+      "name": "kitty",
+      "category": "development",
+      "icon": "terminal",
+      "summary": "Производительный GPU-терминал",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "konsole",
+      "package": "konsole",
+      "name": "Konsole",
+      "category": "development",
+      "icon": "terminal",
+      "summary": "Терминал KDE",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "meld",
+      "package": "meld",
+      "name": "Meld",
+      "category": "development",
+      "icon": "code",
+      "summary": "Сравнение файлов и каталогов",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "mousepad",
+      "package": "mousepad",
+      "name": "Mousepad",
+      "category": "development",
+      "icon": "notepad",
+      "summary": "Быстрый редактор Xfce",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "neovim",
+      "package": "neovim",
+      "name": "Neovim",
+      "category": "development",
+      "icon": "code",
+      "summary": "Современный Vim",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "nmap",
+      "package": "nmap",
+      "name": "Nmap",
+      "category": "development",
+      "icon": "network",
+      "summary": "Сканер сети и портов",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "pluma",
+      "package": "pluma",
+      "name": "Pluma",
+      "category": "development",
+      "icon": "notepad",
+      "summary": "Лёгкий редактор MATE",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "podman",
+      "package": "podman",
+      "name": "Podman",
+      "category": "development",
+      "icon": "code",
+      "summary": "Rootless-контейнеры",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "qemu-system-x86",
+      "package": "qemu-system-x86",
+      "name": "QEMU",
+      "category": "development",
+      "icon": "code",
+      "summary": "Эмуляция и виртуализация x86",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "qtcreator",
+      "package": "qtcreator",
+      "name": "Qt Creator",
+      "category": "development",
+      "icon": "code",
+      "summary": "IDE для Qt и C++",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "spyder",
+      "package": "spyder",
+      "name": "Spyder",
+      "category": "development",
+      "icon": "code",
+      "summary": "Научная IDE для Python",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "terminator",
+      "package": "terminator",
+      "name": "Terminator",
+      "category": "development",
+      "icon": "terminal",
+      "summary": "Многопанельный терминал",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "thonny",
+      "package": "thonny",
+      "name": "Thonny",
+      "category": "development",
+      "icon": "code",
+      "summary": "IDE для начинающих Python",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "tilix",
+      "package": "tilix",
+      "name": "Tilix",
+      "category": "development",
+      "icon": "terminal",
+      "summary": "Плиточный терминал GTK",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "tmux",
+      "package": "tmux",
+      "name": "tmux",
+      "category": "development",
+      "icon": "terminal",
+      "summary": "Мультиплексор терминалов",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "vim",
+      "package": "vim",
+      "name": "Vim",
+      "category": "development",
+      "icon": "code",
+      "summary": "Мощный текстовый редактор",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "virt-manager",
+      "package": "virt-manager",
+      "name": "Virtual Machine Manager",
+      "category": "development",
+      "icon": "code",
+      "summary": "Управление QEMU/KVM",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "wireshark",
+      "package": "wireshark",
+      "name": "Wireshark",
+      "category": "development",
+      "icon": "network",
+      "summary": "Анализатор сетевого трафика",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "xterm",
+      "package": "xterm",
+      "name": "xterm",
+      "category": "development",
+      "icon": "terminal",
+      "summary": "Классический эмулятор терминала",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "gnome-calculator",
+      "package": "gnome-calculator",
+      "name": "Calculator",
+      "category": "education",
+      "icon": "calculator",
+      "summary": "Калькулятор GNOME",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "cantor",
+      "package": "cantor",
+      "name": "Cantor",
+      "category": "education",
+      "icon": "education",
+      "summary": "Научные вычисления",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "freecad",
+      "package": "freecad",
+      "name": "FreeCAD",
+      "category": "education",
+      "icon": "code",
+      "summary": "Параметрическое 3D-моделирование",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "gcompris-qt",
+      "package": "gcompris-qt",
+      "name": "GCompris",
+      "category": "education",
+      "icon": "education",
+      "summary": "Развивающие задания детям",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "geogebra",
+      "package": "geogebra",
+      "name": "GeoGebra",
+      "category": "education",
+      "icon": "education",
+      "summary": "Геометрия и алгебра",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "octave",
+      "package": "octave",
+      "name": "GNU Octave",
+      "category": "education",
+      "icon": "education",
+      "summary": "Вычисления в духе MATLAB",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "kalzium",
+      "package": "kalzium",
+      "name": "Kalzium",
+      "category": "education",
+      "icon": "education",
+      "summary": "Периодическая таблица",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "kcalc",
+      "package": "kcalc",
+      "name": "KCalc",
+      "category": "education",
+      "icon": "calculator",
+      "summary": "Калькулятор KDE",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "kicad",
+      "package": "kicad",
+      "name": "KiCad",
+      "category": "education",
+      "icon": "code",
+      "summary": "Проектирование электроники",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "kig",
+      "package": "kig",
+      "name": "Kig",
+      "category": "education",
+      "icon": "education",
+      "summary": "Интерактивная геометрия",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "kmplot",
+      "package": "kmplot",
+      "name": "KmPlot",
+      "category": "education",
+      "icon": "education",
+      "summary": "Построение графиков",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "kstars",
+      "package": "kstars",
+      "name": "KStars",
+      "category": "education",
+      "icon": "education",
+      "summary": "Астрономия KDE",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "kturtle",
+      "package": "kturtle",
+      "name": "KTurtle",
+      "category": "education",
+      "icon": "education",
+      "summary": "Обучение программированию",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "librecad",
+      "package": "librecad",
+      "name": "LibreCAD",
+      "category": "education",
+      "icon": "code",
+      "summary": "2D-САПР",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "marble",
+      "package": "marble",
+      "name": "Marble",
+      "category": "education",
+      "icon": "maps",
+      "summary": "Виртуальный глобус",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "openscad",
+      "package": "openscad",
+      "name": "OpenSCAD",
+      "category": "education",
+      "icon": "code",
+      "summary": "Программируемое 3D-моделирование",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "qalculate-gtk",
+      "package": "qalculate-gtk",
+      "name": "Qalculate!",
+      "category": "education",
+      "icon": "calculator",
+      "summary": "Мощный научный калькулятор",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "qgis",
+      "package": "qgis",
+      "name": "QGIS",
+      "category": "education",
+      "icon": "maps",
+      "summary": "Геоинформационная система",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "r-base",
+      "package": "r-base",
+      "name": "R",
+      "category": "education",
+      "icon": "education",
+      "summary": "Статистика и анализ данных",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "stellarium",
+      "package": "stellarium",
+      "name": "Stellarium",
+      "category": "education",
+      "icon": "education",
+      "summary": "Реалистичный планетарий",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "tuxpaint",
+      "package": "tuxpaint",
+      "name": "Tux Paint",
+      "category": "education",
+      "icon": "paint",
+      "summary": "Рисование для детей",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "tuxmath",
+      "package": "tuxmath",
+      "name": "TuxMath",
+      "category": "education",
+      "icon": "education",
+      "summary": "Математическая аркада",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "0ad",
+      "package": "0ad",
+      "name": "0 A.D.",
+      "category": "games",
+      "icon": "games",
+      "summary": "Стратегия в реальном времени",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "aisleriot",
+      "package": "aisleriot",
+      "name": "AisleRiot",
+      "category": "games",
+      "icon": "games",
+      "summary": "Коллекция пасьянсов",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "chromium-bsu",
+      "package": "chromium-bsu",
+      "name": "Chromium B.S.U.",
+      "category": "games",
+      "icon": "games",
+      "summary": "Космический шутер",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "dosbox",
+      "package": "dosbox",
+      "name": "DOSBox",
+      "category": "games",
+      "icon": "games",
+      "summary": "Эмулятор DOS",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "extremetuxracer",
+      "package": "extremetuxracer",
+      "name": "Extreme Tux Racer",
+      "category": "games",
+      "icon": "games",
+      "summary": "Горные лыжи",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "frozen-bubble",
+      "package": "frozen-bubble",
+      "name": "Frozen Bubble",
+      "category": "games",
+      "icon": "games",
+      "summary": "Головоломка",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "lbreakout2",
+      "package": "lbreakout2",
+      "name": "LBreakout2",
+      "category": "games",
+      "icon": "games",
+      "summary": "Арканоид",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "lutris",
+      "package": "lutris",
+      "name": "Lutris",
+      "category": "games",
+      "icon": "games",
+      "summary": "Игровая платформа Linux",
+      "source": "Debian 13 (contrib)"
+    },
+    {
+      "id": "gnome-mines",
+      "package": "gnome-mines",
+      "name": "Mines",
+      "category": "games",
+      "icon": "games",
+      "summary": "Сапёр",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "pingus",
+      "package": "pingus",
+      "name": "Pingus",
+      "category": "games",
+      "icon": "games",
+      "summary": "Головоломка с пингвинами",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "prboom-plus",
+      "package": "prboom-plus",
+      "name": "PrBoom+",
+      "category": "games",
+      "icon": "games",
+      "summary": "Движок Doom",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "scummvm",
+      "package": "scummvm",
+      "name": "ScummVM",
+      "category": "games",
+      "icon": "games",
+      "summary": "Запуск классических квестов",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "steam-installer",
+      "package": "steam-installer",
+      "name": "Steam Installer",
+      "category": "games",
+      "icon": "games",
+      "summary": "Steam и Proton для Linux",
+      "source": "Debian 13 (contrib)"
+    },
+    {
+      "id": "stockfish",
+      "package": "stockfish",
+      "name": "Stockfish",
+      "category": "games",
+      "icon": "games",
+      "summary": "Сильнейший шахматный движок",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "gnome-sudoku",
+      "package": "gnome-sudoku",
+      "name": "Sudoku",
+      "category": "games",
+      "icon": "games",
+      "summary": "Японская головоломка",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "supertux",
+      "package": "supertux",
+      "name": "SuperTux",
+      "category": "games",
+      "icon": "games",
+      "summary": "Классический платформер",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "supertuxkart",
+      "package": "supertuxkart",
+      "name": "SuperTuxKart",
+      "category": "games",
+      "icon": "games",
+      "summary": "Аркадные гонки",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "wesnoth",
+      "package": "wesnoth",
+      "name": "The Battle for Wesnoth",
+      "category": "games",
+      "icon": "games",
+      "summary": "Пошаговая стратегия",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "blender",
+      "package": "blender",
+      "name": "Blender",
+      "category": "graphics",
+      "icon": "video",
+      "summary": "3D-моделирование, анимация и рендер",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "darktable",
+      "package": "darktable",
+      "name": "darktable",
+      "category": "graphics",
+      "icon": "camera",
+      "summary": "Обработка RAW-фотографий",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "dia",
+      "package": "dia",
+      "name": "Dia",
+      "category": "graphics",
+      "icon": "office",
+      "summary": "Редактор диаграмм",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "digikam",
+      "package": "digikam",
+      "name": "digiKam",
+      "category": "graphics",
+      "icon": "photos",
+      "summary": "Менеджер фотографий",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "gcolor3",
+      "package": "gcolor3",
+      "name": "Gcolor3",
+      "category": "graphics",
+      "icon": "paint",
+      "summary": "Подбор цветовой палитры",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "gimp",
+      "package": "gimp",
+      "name": "GIMP",
+      "category": "graphics",
+      "icon": "paint",
+      "summary": "Растровый редактор изображений",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "graphicsmagick",
+      "package": "graphicsmagick",
+      "name": "GraphicsMagick",
+      "category": "graphics",
+      "icon": "photos",
+      "summary": "Быстрые операции с изображениями",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "gwenview",
+      "package": "gwenview",
+      "name": "Gwenview",
+      "category": "graphics",
+      "icon": "photos",
+      "summary": "Просмотр изображений KDE",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "hugin",
+      "package": "hugin",
+      "name": "Hugin",
+      "category": "graphics",
+      "icon": "camera",
+      "summary": "Панорамная фотосъёмка",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "imagemagick",
+      "package": "imagemagick",
+      "name": "ImageMagick",
+      "category": "graphics",
+      "icon": "photos",
+      "summary": "Пакетная обработка изображений",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "inkscape",
+      "package": "inkscape",
+      "name": "Inkscape",
+      "category": "graphics",
+      "icon": "paint",
+      "summary": "Векторный редактор SVG",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "kcolorchooser",
+      "package": "kcolorchooser",
+      "name": "KColorChooser",
+      "category": "graphics",
+      "icon": "paint",
+      "summary": "Выбор цветов KDE",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "kolourpaint",
+      "package": "kolourpaint",
+      "name": "KolourPaint",
+      "category": "graphics",
+      "icon": "paint",
+      "summary": "Простой растровый редактор",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "krita",
+      "package": "krita",
+      "name": "Krita",
+      "category": "graphics",
+      "icon": "paint",
+      "summary": "Цифровая живопись",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "luminance-hdr",
+      "package": "luminance-hdr",
+      "name": "Luminance HDR",
+      "category": "graphics",
+      "icon": "camera",
+      "summary": "Работа с HDR-фотографиями",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "mypaint",
+      "package": "mypaint",
+      "name": "MyPaint",
+      "category": "graphics",
+      "icon": "paint",
+      "summary": "Живопись кистью",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "nomacs",
+      "package": "nomacs",
+      "name": "nomacs",
+      "category": "graphics",
+      "icon": "photos",
+      "summary": "Быстрый просмотр изображений",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "pencil2d",
+      "package": "pencil2d",
+      "name": "Pencil2D",
+      "category": "graphics",
+      "icon": "video",
+      "summary": "Рисованная 2D-анимация",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "rawtherapee",
+      "package": "rawtherapee",
+      "name": "RawTherapee",
+      "category": "graphics",
+      "icon": "camera",
+      "summary": "RAW-конвертер с тонкой настройкой",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "ristretto",
+      "package": "ristretto",
+      "name": "Ristretto",
+      "category": "graphics",
+      "icon": "photos",
+      "summary": "Лёгкий просмотрщик Xfce",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "scribus",
+      "package": "scribus",
+      "name": "Scribus",
+      "category": "graphics",
+      "icon": "office",
+      "summary": "Вёрстка и полиграфия",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "shotwell",
+      "package": "shotwell",
+      "name": "Shotwell",
+      "category": "graphics",
+      "icon": "photos",
+      "summary": "Просмотр и организация фото",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "chromium",
+      "package": "chromium",
+      "name": "Chromium",
+      "category": "internet",
+      "icon": "browser",
+      "summary": "Открытый браузер на движке Chromium",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "claws-mail",
+      "package": "claws-mail",
+      "name": "Claws Mail",
+      "category": "internet",
+      "icon": "mail",
+      "summary": "Быстрый настольный почтовик",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "deluge-gtk",
+      "package": "deluge-gtk",
+      "name": "Deluge",
+      "category": "internet",
+      "icon": "download",
+      "summary": "Модульный BitTorrent-клиент",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "dino-im",
+      "package": "dino-im",
+      "name": "Dino",
+      "category": "internet",
+      "icon": "chat",
+      "summary": "Дружелюбный XMPP-клиент",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "evolution",
+      "package": "evolution",
+      "name": "Evolution",
+      "category": "internet",
+      "icon": "mail",
+      "summary": "Почта, календарь и адресная книга",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "falkon",
+      "package": "falkon",
+      "name": "Falkon",
+      "category": "internet",
+      "icon": "browser",
+      "summary": "Лёгкий браузер Qt с блокировщиком рекламы",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "filezilla",
+      "package": "filezilla",
+      "name": "FileZilla",
+      "category": "internet",
+      "icon": "network",
+      "summary": "FTP/SFTP-клиент",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "firefox-esr",
+      "package": "firefox-esr",
+      "name": "Firefox ESR",
+      "category": "internet",
+      "icon": "browser",
+      "summary": "Быстрый браузер Mozilla с длительной поддержкой",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "gajim",
+      "package": "gajim",
+      "name": "Gajim",
+      "category": "internet",
+      "icon": "chat",
+      "summary": "Полнофункциональный XMPP-клиент",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "geary",
+      "package": "geary",
+      "name": "Geary",
+      "category": "internet",
+      "icon": "mail",
+      "summary": "Простой и аккуратный почтовый клиент",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "epiphany-browser",
+      "package": "epiphany-browser",
+      "name": "GNOME Web",
+      "category": "internet",
+      "icon": "browser",
+      "summary": "Лёгкий браузер WebKit для GNOME",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "hexchat",
+      "package": "hexchat",
+      "name": "HexChat",
+      "category": "internet",
+      "icon": "chat",
+      "summary": "IRC-клиент с удобным интерфейсом",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "irssi",
+      "package": "irssi",
+      "name": "Irssi",
+      "category": "internet",
+      "icon": "chat",
+      "summary": "Классический терминальный IRC-клиент",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "ktorrent",
+      "package": "ktorrent",
+      "name": "KTorrent",
+      "category": "internet",
+      "icon": "download",
+      "summary": "Торрент-клиент для KDE",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "lynx",
+      "package": "lynx",
+      "name": "Lynx",
+      "category": "internet",
+      "icon": "browser",
+      "summary": "Текстовый браузер для терминала",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "nextcloud-desktop",
+      "package": "nextcloud-desktop",
+      "name": "Nextcloud Desktop",
+      "category": "internet",
+      "icon": "cloud",
+      "summary": "Синхронизация файлов Nextcloud",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "nheko",
+      "package": "nheko",
+      "name": "nheko",
+      "category": "internet",
+      "icon": "chat",
+      "summary": "Matrix-мессенджер на Qt",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "owncloud-client",
+      "package": "owncloud-client",
+      "name": "ownCloud Desktop",
+      "category": "internet",
+      "icon": "cloud",
+      "summary": "Синхронизация файлов ownCloud",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "pidgin",
+      "package": "pidgin",
+      "name": "Pidgin",
+      "category": "internet",
+      "icon": "chat",
+      "summary": "Мультипротокольный мессенджер",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "putty",
+      "package": "putty",
+      "name": "PuTTY",
+      "category": "internet",
+      "icon": "terminal",
+      "summary": "Telnet/SSH-клиент",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "qbittorrent",
+      "package": "qbittorrent",
+      "name": "qBittorrent",
+      "category": "internet",
+      "icon": "download",
+      "summary": "Торрент-клиент с поиском и очередями",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "qutebrowser",
+      "package": "qutebrowser",
+      "name": "qutebrowser",
+      "category": "internet",
+      "icon": "browser",
+      "summary": "Клавиатурный браузер на Python и Qt",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "rclone",
+      "package": "rclone",
+      "name": "Rclone",
+      "category": "internet",
+      "icon": "cloud",
+      "summary": "Управление облачными хранилищами из CLI",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "remmina",
+      "package": "remmina",
+      "name": "Remmina",
+      "category": "internet",
+      "icon": "network",
+      "summary": "RDP, VNC и SSH в одном клиенте",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "syncthing",
+      "package": "syncthing",
+      "name": "Syncthing",
+      "category": "internet",
+      "icon": "cloud",
+      "summary": "Децентрализованная синхронизация файлов",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "syncthing-gtk",
+      "package": "syncthing-gtk",
+      "name": "Syncthing GTK",
+      "category": "internet",
+      "icon": "cloud",
+      "summary": "Графическая оболочка Syncthing",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "thunderbird",
+      "package": "thunderbird",
+      "name": "Thunderbird",
+      "category": "internet",
+      "icon": "mail",
+      "summary": "Почтовый клиент и календарь Mozilla",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "transmission-gtk",
+      "package": "transmission-gtk",
+      "name": "Transmission",
+      "category": "internet",
+      "icon": "download",
+      "summary": "Лёгкий торрент-клиент",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "w3m",
+      "package": "w3m",
+      "name": "w3m",
+      "category": "internet",
+      "icon": "browser",
+      "summary": "Текстовый и табличный веб-браузер",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "weechat",
+      "package": "weechat",
+      "name": "WeeChat",
+      "category": "internet",
+      "icon": "chat",
+      "summary": "Модульный текстовый IRC-клиент",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "ardour",
+      "package": "ardour",
+      "name": "Ardour",
+      "category": "multimedia",
+      "icon": "music",
+      "summary": "Цифровая аудиостанция",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "audacity",
+      "package": "audacity",
+      "name": "Audacity",
+      "category": "multimedia",
+      "icon": "music",
+      "summary": "Аудиоредактор",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "clementine",
+      "package": "clementine",
+      "name": "Clementine",
+      "category": "multimedia",
+      "icon": "music",
+      "summary": "Музыкальный плеер и библиотека",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "elisa",
+      "package": "elisa",
+      "name": "Elisa",
+      "category": "multimedia",
+      "icon": "music",
+      "summary": "Музыкальный плеер KDE",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "flowblade",
+      "package": "flowblade",
+      "name": "Flowblade",
+      "category": "multimedia",
+      "icon": "video",
+      "summary": "Многодорожечный видеоредактор",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "handbrake",
+      "package": "handbrake",
+      "name": "HandBrake",
+      "category": "multimedia",
+      "icon": "video",
+      "summary": "Конвертер видео",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "hydrogen",
+      "package": "hydrogen",
+      "name": "Hydrogen",
+      "category": "multimedia",
+      "icon": "music",
+      "summary": "Драм-машина",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "kdenlive",
+      "package": "kdenlive",
+      "name": "Kdenlive",
+      "category": "multimedia",
+      "icon": "video",
+      "summary": "Видеоредактор KDE",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "lmms",
+      "package": "lmms",
+      "name": "LMMS",
+      "category": "multimedia",
+      "icon": "music",
+      "summary": "Музыкальная студия",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "mixxx",
+      "package": "mixxx",
+      "name": "Mixxx",
+      "category": "multimedia",
+      "icon": "music",
+      "summary": "DJ-пульт",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "mpv",
+      "package": "mpv",
+      "name": "mpv",
+      "category": "multimedia",
+      "icon": "video",
+      "summary": "Минималистичный мощный плеер",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "musescore3",
+      "package": "musescore3",
+      "name": "MuseScore 3",
+      "category": "multimedia",
+      "icon": "music",
+      "summary": "Нотный редактор",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "obs-studio",
+      "package": "obs-studio",
+      "name": "OBS Studio",
+      "category": "multimedia",
+      "icon": "video",
+      "summary": "Запись и стриминг",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "openshot-qt",
+      "package": "openshot-qt",
+      "name": "OpenShot",
+      "category": "multimedia",
+      "icon": "video",
+      "summary": "Простой видеоредактор",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "parole",
+      "package": "parole",
+      "name": "Parole",
+      "category": "multimedia",
+      "icon": "video",
+      "summary": "Медиаплеер Xfce",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "peek",
+      "package": "peek",
+      "name": "Peek",
+      "category": "multimedia",
+      "icon": "video",
+      "summary": "Запись коротких GIF",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "pitivi",
+      "package": "pitivi",
+      "name": "Pitivi",
+      "category": "multimedia",
+      "icon": "video",
+      "summary": "Видеоредактор GNOME",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "rhythmbox",
+      "package": "rhythmbox",
+      "name": "Rhythmbox",
+      "category": "multimedia",
+      "icon": "music",
+      "summary": "Музыкальный проигрыватель GNOME",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "rosegarden",
+      "package": "rosegarden",
+      "name": "Rosegarden",
+      "category": "multimedia",
+      "icon": "music",
+      "summary": "MIDI и аудио-секвенсор",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "shotcut",
+      "package": "shotcut",
+      "name": "Shotcut",
+      "category": "multimedia",
+      "icon": "video",
+      "summary": "Кроссплатформенный видеоредактор",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "simplescreenrecorder",
+      "package": "simplescreenrecorder",
+      "name": "SimpleScreenRecorder",
+      "category": "multimedia",
+      "icon": "video",
+      "summary": "Запись экрана",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "smplayer",
+      "package": "smplayer",
+      "name": "SMPlayer",
+      "category": "multimedia",
+      "icon": "video",
+      "summary": "Удобная оболочка для mpv",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "sonic-visualiser",
+      "package": "sonic-visualiser",
+      "name": "Sonic Visualiser",
+      "category": "multimedia",
+      "icon": "music",
+      "summary": "Анализ звука",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "strawberry",
+      "package": "strawberry",
+      "name": "Strawberry",
+      "category": "multimedia",
+      "icon": "music",
+      "summary": "Аудиоплеер для коллекций",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "totem",
+      "package": "totem",
+      "name": "Videos",
+      "category": "multimedia",
+      "icon": "video",
+      "summary": "Видеоплеер GNOME",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "vlc",
+      "package": "vlc",
+      "name": "VLC",
+      "category": "multimedia",
+      "icon": "video",
+      "summary": "Универсальный медиаплеер",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "abiword",
+      "package": "abiword",
+      "name": "AbiWord",
+      "category": "office",
+      "icon": "notepad",
+      "summary": "Лёгкий текстовый редактор",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "calibre",
+      "package": "calibre",
+      "name": "Calibre",
+      "category": "office",
+      "icon": "notepad",
+      "summary": "Библиотека и конвертация электронных книг",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "calligra",
+      "package": "calligra",
+      "name": "Calligra",
+      "category": "office",
+      "icon": "office",
+      "summary": "Офисный пакет KDE",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "evince",
+      "package": "evince",
+      "name": "Document Viewer",
+      "category": "office",
+      "icon": "files",
+      "summary": "Просмотр PDF GNOME",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "foliate",
+      "package": "foliate",
+      "name": "Foliate",
+      "category": "office",
+      "icon": "notepad",
+      "summary": "Чтение EPUB",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "gnumeric",
+      "package": "gnumeric",
+      "name": "Gnumeric",
+      "category": "office",
+      "icon": "office",
+      "summary": "Электронные таблицы",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "gramps",
+      "package": "gramps",
+      "name": "Gramps",
+      "category": "office",
+      "icon": "office",
+      "summary": "Генеалогические исследования",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "libreoffice",
+      "package": "libreoffice",
+      "name": "LibreOffice",
+      "category": "office",
+      "icon": "office",
+      "summary": "Полный офисный пакет",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "libreoffice-base",
+      "package": "libreoffice-base",
+      "name": "LibreOffice Base",
+      "category": "office",
+      "icon": "office",
+      "summary": "Базы данных",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "libreoffice-calc",
+      "package": "libreoffice-calc",
+      "name": "LibreOffice Calc",
+      "category": "office",
+      "icon": "office",
+      "summary": "Электронные таблицы",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "libreoffice-draw",
+      "package": "libreoffice-draw",
+      "name": "LibreOffice Draw",
+      "category": "office",
+      "icon": "office",
+      "summary": "Схемы и рисунки",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "libreoffice-impress",
+      "package": "libreoffice-impress",
+      "name": "LibreOffice Impress",
+      "category": "office",
+      "icon": "office",
+      "summary": "Презентации",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "libreoffice-writer",
+      "package": "libreoffice-writer",
+      "name": "LibreOffice Writer",
+      "category": "office",
+      "icon": "notepad",
+      "summary": "Текстовый редактор",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "okular",
+      "package": "okular",
+      "name": "Okular",
+      "category": "office",
+      "icon": "files",
+      "summary": "Просмотр PDF и документов",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "planner",
+      "package": "planner",
+      "name": "Planner",
+      "category": "office",
+      "icon": "calendar",
+      "summary": "Диаграммы Ганта",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "qpdfview",
+      "package": "qpdfview",
+      "name": "qpdfview",
+      "category": "office",
+      "icon": "files",
+      "summary": "Лёгкий просмотр PDF",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "xournalpp",
+      "package": "xournalpp",
+      "name": "Xournal++",
+      "category": "office",
+      "icon": "notepad",
+      "summary": "Рукописные заметки и PDF",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "zathura",
+      "package": "zathura",
+      "name": "Zathura",
+      "category": "office",
+      "icon": "files",
+      "summary": "Минималистичный просмотр PDF",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "p7zip-full",
+      "package": "p7zip-full",
+      "name": "7-Zip",
+      "category": "utilities",
+      "icon": "files",
+      "summary": "Архиватор 7z",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "aptitude",
+      "package": "aptitude",
+      "name": "Aptitude",
+      "category": "utilities",
+      "icon": "terminal",
+      "summary": "Консольный менеджер пакетов",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "file-roller",
+      "package": "file-roller",
+      "name": "Archive Manager",
+      "category": "utilities",
+      "icon": "files",
+      "summary": "Работа с архивами",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "ark",
+      "package": "ark",
+      "name": "Ark",
+      "category": "utilities",
+      "icon": "files",
+      "summary": "Архиватор KDE",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "backintime-qt",
+      "package": "backintime-qt",
+      "name": "Back In Time",
+      "category": "utilities",
+      "icon": "download",
+      "summary": "Резервные копии",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "bleachbit",
+      "package": "bleachbit",
+      "name": "BleachBit",
+      "category": "utilities",
+      "icon": "settings",
+      "summary": "Очистка системы",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "blueman",
+      "package": "blueman",
+      "name": "Blueman",
+      "category": "utilities",
+      "icon": "network",
+      "summary": "Управление Bluetooth",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "borgbackup",
+      "package": "borgbackup",
+      "name": "BorgBackup",
+      "category": "utilities",
+      "icon": "download",
+      "summary": "Дедупликация резервных копий",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "clamtk",
+      "package": "clamtk",
+      "name": "ClamTk",
+      "category": "utilities",
+      "icon": "security",
+      "summary": "Графический антивирус ClamAV",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "dconf-editor",
+      "package": "dconf-editor",
+      "name": "dconf Editor",
+      "category": "utilities",
+      "icon": "settings",
+      "summary": "Редактор настроек GNOME",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "plasma-discover",
+      "package": "plasma-discover",
+      "name": "Discover",
+      "category": "utilities",
+      "icon": "store",
+      "summary": "Магазин приложений KDE",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "baobab",
+      "package": "baobab",
+      "name": "Disk Usage Analyzer",
+      "category": "utilities",
+      "icon": "settings",
+      "summary": "Анализ дискового пространства",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "gnome-disk-utility",
+      "package": "gnome-disk-utility",
+      "name": "Disks",
+      "category": "utilities",
+      "icon": "settings",
+      "summary": "Диски и SMART",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "deja-dup",
+      "package": "deja-dup",
+      "name": "Déjà Dup",
+      "category": "utilities",
+      "icon": "download",
+      "summary": "Простое резервное копирование",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "firejail",
+      "package": "firejail",
+      "name": "Firejail",
+      "category": "utilities",
+      "icon": "security",
+      "summary": "Песочница приложений",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "flameshot",
+      "package": "flameshot",
+      "name": "Flameshot",
+      "category": "utilities",
+      "icon": "snipping",
+      "summary": "Скриншоты с разметкой",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "gparted",
+      "package": "gparted",
+      "name": "GParted",
+      "category": "utilities",
+      "icon": "settings",
+      "summary": "Управление разделами",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "gufw",
+      "package": "gufw",
+      "name": "Gufw",
+      "category": "utilities",
+      "icon": "security",
+      "summary": "Графический брандмауэр",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "partitionmanager",
+      "package": "partitionmanager",
+      "name": "KDE Partition Manager",
+      "category": "utilities",
+      "icon": "settings",
+      "summary": "Разделы дисков",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "keepassxc",
+      "package": "keepassxc",
+      "name": "KeePassXC",
+      "category": "utilities",
+      "icon": "security",
+      "summary": "Менеджер паролей",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "krfb",
+      "package": "krfb",
+      "name": "Krfb",
+      "category": "utilities",
+      "icon": "network",
+      "summary": "Демонстрация экрана KDE",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "ksnip",
+      "package": "ksnip",
+      "name": "ksnip",
+      "category": "utilities",
+      "icon": "snipping",
+      "summary": "Скриншоты и аннотации",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "network-manager-gnome",
+      "package": "network-manager-gnome",
+      "name": "NetworkManager Applet",
+      "category": "utilities",
+      "icon": "network",
+      "summary": "Настройки сети",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "openconnect",
+      "package": "openconnect",
+      "name": "OpenConnect",
+      "category": "utilities",
+      "icon": "network",
+      "summary": "VPN AnyConnect",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "openvpn",
+      "package": "openvpn",
+      "name": "OpenVPN",
+      "category": "utilities",
+      "icon": "network",
+      "summary": "VPN-клиент OpenVPN",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "seahorse",
+      "package": "seahorse",
+      "name": "Passwords and Keys",
+      "category": "utilities",
+      "icon": "security",
+      "summary": "Ключи и пароли GNOME",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "restic",
+      "package": "restic",
+      "name": "Restic",
+      "category": "utilities",
+      "icon": "download",
+      "summary": "Быстрые зашифрованные бэкапы",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "gnome-software",
+      "package": "gnome-software",
+      "name": "Software",
+      "category": "utilities",
+      "icon": "store",
+      "summary": "Магазин приложений GNOME",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "synaptic",
+      "package": "synaptic",
+      "name": "Synaptic",
+      "category": "utilities",
+      "icon": "store",
+      "summary": "Графический менеджер пакетов",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "timeshift",
+      "package": "timeshift",
+      "name": "Timeshift",
+      "category": "utilities",
+      "icon": "download",
+      "summary": "Снапшоты системы",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "gnome-tweaks",
+      "package": "gnome-tweaks",
+      "name": "Tweaks",
+      "category": "utilities",
+      "icon": "settings",
+      "summary": "Тонкая настройка GNOME",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "wireguard",
+      "package": "wireguard",
+      "name": "WireGuard",
+      "category": "utilities",
+      "icon": "network",
+      "summary": "Современный быстрый VPN",
+      "source": "Debian 13 (main)"
+    },
+    {
+      "id": "x11vnc",
+      "package": "x11vnc",
+      "name": "x11vnc",
+      "category": "utilities",
+      "icon": "network",
+      "summary": "VNC-сервер для X11",
+      "source": "Debian 13 (main)"
+    }
+  ]
+}

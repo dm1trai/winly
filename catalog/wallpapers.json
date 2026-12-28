@@ -1,0 +1,258 @@
+[
+  {
+    "id": "win11-auto",
+    "name": "Winly 11 — по умолчанию",
+    "edition": "11",
+    "mode": "auto",
+    "file": "",
+    "default": true
+  },
+  {
+    "id": "win10-auto",
+    "name": "Winly 10 — по умолчанию",
+    "edition": "10",
+    "mode": "auto",
+    "file": "",
+    "default": true
+  },
+  {
+    "id": "aurora-bloom",
+    "name": "Северное сияние",
+    "edition": "11",
+    "mode": "dark",
+    "file": "aurora-bloom.svg",
+    "default": false
+  },
+  {
+    "id": "sakura-bloom",
+    "name": "Сакура",
+    "edition": "11",
+    "mode": "light",
+    "file": "sakura-bloom.svg",
+    "default": false
+  },
+  {
+    "id": "solar-bloom",
+    "name": "Солнечный лепесток",
+    "edition": "11",
+    "mode": "light",
+    "file": "solar-bloom.svg",
+    "default": false
+  },
+  {
+    "id": "emerald-bloom",
+    "name": "Изумруд",
+    "edition": "11",
+    "mode": "dark",
+    "file": "emerald-bloom.svg",
+    "default": false
+  },
+  {
+    "id": "violet-bloom",
+    "name": "Ультрафиолет",
+    "edition": "11",
+    "mode": "dark",
+    "file": "violet-bloom.svg",
+    "default": false
+  },
+  {
+    "id": "arctic-bloom",
+    "name": "Арктика",
+    "edition": "11",
+    "mode": "light",
+    "file": "arctic-bloom.svg",
+    "default": false
+  },
+  {
+    "id": "ember-bloom",
+    "name": "Закатный лепесток",
+    "edition": "11",
+    "mode": "dark",
+    "file": "ember-bloom.svg",
+    "default": false
+  },
+  {
+    "id": "mono-bloom",
+    "name": "Графит и золото",
+    "edition": "11",
+    "mode": "light",
+    "file": "mono-bloom.svg",
+    "default": false
+  },
+  {
+    "id": "sapphire-glass",
+    "name": "Сапфир",
+    "edition": "10",
+    "mode": "dark",
+    "file": "sapphire-glass.svg",
+    "default": false
+  },
+  {
+    "id": "cyan-glass",
+    "name": "Лазурь",
+    "edition": "10",
+    "mode": "dark",
+    "file": "cyan-glass.svg",
+    "default": false
+  },
+  {
+    "id": "amethyst-glass",
+    "name": "Аметист",
+    "edition": "10",
+    "mode": "dark",
+    "file": "amethyst-glass.svg",
+    "default": false
+  },
+  {
+    "id": "ruby-glass",
+    "name": "Рубин",
+    "edition": "10",
+    "mode": "dark",
+    "file": "ruby-glass.svg",
+    "default": false
+  },
+  {
+    "id": "amber-glass",
+    "name": "Янтарь",
+    "edition": "10",
+    "mode": "dark",
+    "file": "amber-glass.svg",
+    "default": false
+  },
+  {
+    "id": "jade-glass",
+    "name": "Нефрит",
+    "edition": "10",
+    "mode": "dark",
+    "file": "jade-glass.svg",
+    "default": false
+  },
+  {
+    "id": "frost-glass",
+    "name": "Морозное стекло",
+    "edition": "10",
+    "mode": "light",
+    "file": "frost-glass.svg",
+    "default": false
+  },
+  {
+    "id": "rose-glass",
+    "name": "Розовый кварц",
+    "edition": "10",
+    "mode": "light",
+    "file": "rose-glass.svg",
+    "default": false
+  },
+  {
+    "id": "dunes",
+    "name": "Дюны",
+    "edition": "any",
+    "mode": "light",
+    "file": "dunes.svg",
+    "default": false
+  },
+  {
+    "id": "ocean-tide",
+    "name": "Океанский прилив",
+    "edition": "any",
+    "mode": "dark",
+    "file": "ocean-tide.svg",
+    "default": false
+  },
+  {
+    "id": "lavender-hills",
+    "name": "Лавандовые холмы",
+    "edition": "any",
+    "mode": "light",
+    "file": "lavender-hills.svg",
+    "default": false
+  },
+  {
+    "id": "forest-mist",
+    "name": "Лесной туман",
+    "edition": "any",
+    "mode": "light",
+    "file": "forest-mist.svg",
+    "default": false
+  },
+  {
+    "id": "sunset-ribbon",
+    "name": "Закатная лента",
+    "edition": "any",
+    "mode": "dark",
+    "file": "sunset-ribbon.svg",
+    "default": false
+  },
+  {
+    "id": "glacier",
+    "name": "Ледник",
+    "edition": "any",
+    "mode": "light",
+    "file": "glacier.svg",
+    "default": false
+  },
+  {
+    "id": "nocturne",
+    "name": "Ноктюрн",
+    "edition": "any",
+    "mode": "dark",
+    "file": "nocturne.svg",
+    "default": false
+  },
+  {
+    "id": "topography-light",
+    "name": "Теплография",
+    "edition": "any",
+    "mode": "light",
+    "file": "topography-light.svg",
+    "default": false
+  },
+  {
+    "id": "topography-dark",
+    "name": "Тёмная топография",
+    "edition": "any",
+    "mode": "dark",
+    "file": "topography-dark.svg",
+    "default": false
+  },
+  {
+    "id": "starlight",
+    "name": "Звёздная ночь",
+    "edition": "any",
+    "mode": "dark",
+    "file": "starlight.svg",
+    "default": false
+  },
+  {
+    "id": "horizon",
+    "name": "Горизонт",
+    "edition": "any",
+    "mode": "dark",
+    "file": "horizon.svg",
+    "default": false
+  },
+  {
+    "id": "prism",
+    "name": "Призма",
+    "edition": "any",
+    "mode": "light",
+    "file": "prism.svg",
+    "default": false
+  },
+  {
+    "id": "paperfold",
+    "name": "Бумажный фолд",
+    "edition": "any",
+    "mode": "light",
+    "file": "paperfold.svg",
+    "default": false
+  },
+  {
+    "id": "neon-bloom",
+    "name": "Неон",
+    "edition": "any",
+    "mode": "dark",
+    "file": "neon-bloom.svg",
+    "default": false
+  }
+]

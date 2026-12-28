@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Id": "org.winly.decoration",
+        "Name": "Winly",
+        "Description": "Window decorations in Windows 11 and Windows 10 styles for Winly",
+        "EnabledByDefault": true
+    },
+    "org.kde.kdecoration3": {
+        "blur": false,
+        "recommendedBorderSize": "None"
+    }
+}

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -u
+if [ "$#" -lt 1 ]; then
+    echo "Использование: winly-wine-run <файл.exe|файл.msi> [аргументы]" >&2
+    exit 2
+fi
+FILE="$1"
+if [ ! -f "$FILE" ]; then
+    echo "Файл не найден: $FILE" >&2
+    exit 2
+fi
+export WINEPREFIX="${WINEPREFIX:-$HOME/.wine}"
+export WINEDEBUG="${WINEDEBUG:--all}"
+MARKER="$HOME/.local/share/winly/wine-setup.done"
+if [ ! -f "$MARKER" ] && [ -x /usr/bin/winly-wine-setup ]; then
+    /usr/bin/winly-wine-setup --quiet >/dev/null 2>&1 || true
+fi
+WINE="$(command -v wine || command -v wine64 || true)"
+if [ -z "$WINE" ]; then
+    echo "Wine не установлен. Установите компонент Wine в Winly Settings." >&2
+    exit 1
+fi
+case "${FILE,,}" in
+    *.msi) shift; exec "$WINE" msiexec /i "$FILE" "$@" ;;
+    *) shift; exec "$WINE" "$FILE" "$@" ;;
+esac

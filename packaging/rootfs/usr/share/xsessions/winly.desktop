@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Winly
+Comment=Winly Desktop on Debian 13
+Exec=/usr/bin/winly-session
+Type=Application
+DesktopNames=Winly

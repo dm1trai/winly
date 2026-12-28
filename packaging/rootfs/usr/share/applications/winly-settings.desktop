@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Winly Settings
+Name[ru]=Параметры
+Comment=Winly Settings: appearance, network, sound, apps, updates
+Exec=env WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1 /usr/bin/winly-hub --mode settings
+Icon=/usr/share/winly/logo/winly-mark.svg
+Terminal=false
+Categories=Settings;Utility;
+StartupNotify=true

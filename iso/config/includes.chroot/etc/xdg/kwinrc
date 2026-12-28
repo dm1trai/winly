@@ -1,0 +1,7 @@
+[org.kde.kdecoration2]
+theme=org.winly.decoration
+
+[Compositing]
+Enabled=true
+Backend=OpenGL
+OpenGLIsUnsafe=false
