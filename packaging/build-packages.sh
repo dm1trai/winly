@@ -133,7 +133,7 @@ if [ -f "$ROOT/native/winly-decoration/CMakeLists.txt" ]; then
     fi
     chmod -R u+rwX,go+rX,go-w "$DEC_ROOT"
     make_deb winly-decoration "$VERSION" amd64 \
-        "libkdecorations3-6, libqt6core6t64 | libqt6core6, libqt6gui6t64 | libqt6gui6, libkf6coreaddons6, libstdc++6" \
+        "libkdecorations3-6, libqt6core6t64, libqt6gui6, libkf6coreaddons6, libstdc++6" \
         "$DEC_ROOT" "Winly window decorations for KWin (Windows 11 and Windows 10 styles)"
 else
     echo "WARN: native/winly-decoration/CMakeLists.txt not found; skipping decoration package" >&2
