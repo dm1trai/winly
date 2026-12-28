@@ -361,7 +361,7 @@ mod tests {
 wlan0:wifi:connected:Winly-Lab
 eth0:ethernet:unavailable:
 lo:loopback:connected (externally):lo
-eth1:ethernet:connected:Wired\: work
+eth1:ethernet:connected:Wired\\: work
 ";
         let devices = parse_devices(output);
         assert_eq!(devices.len(), 3);

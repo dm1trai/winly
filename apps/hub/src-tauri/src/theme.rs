@@ -72,6 +72,7 @@ pub fn default_accent(edition: &str, color_mode: &str) -> &'static str {
         ("11", _) => "#0067c0",
         ("10", "dark") => "#4cc2ff",
         ("10", _) => "#0078d7",
+        _ => "#0067c0",
     }
 }
 
