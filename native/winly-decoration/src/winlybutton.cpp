@@ -5,6 +5,7 @@
 #include <QFont>
 #include <QPainter>
 #include <QPainterPath>
+#include <QVariant>
 
 namespace Winly
 {
@@ -31,7 +32,7 @@ Button::Button(KDecoration3::DecorationButtonType type, Decoration *decoration, 
         setCheckable(true);
         setChecked(window->isMaximized());
         connect(window, &KDecoration3::DecoratedWindow::maximizeableChanged, this, &Button::setVisible);
-        connect(window, &KDecoration3::DecoratedWindow::maximizedChanged, this, &Button::setChecked);
+        connect(window, &KDecoration3::DecoratedWindow::maximizedChanged, this, [this](bool maximized) { setChecked(maximized); });
         setVisible(window->isMaximizeable());
         break;
     case KDecoration3::DecorationButtonType::Close:

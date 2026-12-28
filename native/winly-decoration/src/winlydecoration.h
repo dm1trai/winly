@@ -5,6 +5,10 @@
 #include <QString>
 
 class QVariant;
+namespace KDecoration3
+{
+class DecorationButtonGroup;
+}
 
 namespace Winly
 {

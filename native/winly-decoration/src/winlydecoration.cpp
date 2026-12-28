@@ -1,4 +1,5 @@
 #include "winlydecoration.h"
+#include "winlybutton.h"
 
 #include <KDecoration3/DecoratedWindow>
 #include <KDecoration3/DecorationButtonGroup>
@@ -174,14 +175,14 @@ bool Decoration::init()
 
     auto recalc = [this]() { recalculateBorders(); };
     connect(window(), &KDecoration3::DecoratedWindow::widthChanged, this, &Decoration::updateButtonsGeometry);
-    connect(window(), &KDecoration3::DecoratedWindow::widthChanged, this, &Decoration::update);
+    connect(window(), &KDecoration3::DecoratedWindow::widthChanged, this, [this]() { this->update(); });
     connect(window(), &KDecoration3::DecoratedWindow::maximizedChanged, this, &Decoration::recalculateBorders);
     connect(window(), &KDecoration3::DecoratedWindow::maximizedHorizontallyChanged, this, &Decoration::recalculateBorders);
     connect(window(), &KDecoration3::DecoratedWindow::maximizedVerticallyChanged, this, &Decoration::recalculateBorders);
     connect(window(), &KDecoration3::DecoratedWindow::adjacentScreenEdgesChanged, this, &Decoration::recalculateBorders);
-    connect(window(), &KDecoration3::DecoratedWindow::activeChanged, this, &Decoration::update);
-    connect(window(), &KDecoration3::DecoratedWindow::captionChanged, this, &Decoration::update);
-    connect(window(), &KDecoration3::DecoratedWindow::iconChanged, this, &Decoration::update);
+    connect(window(), &KDecoration3::DecoratedWindow::activeChanged, this, [this]() { this->update(); });
+    connect(window(), &KDecoration3::DecoratedWindow::captionChanged, this, [this]() { this->update(); });
+    connect(window(), &KDecoration3::DecoratedWindow::iconChanged, this, [this]() { this->update(); });
     connect(window(), &KDecoration3::DecoratedWindow::nextScaleChanged, this, &Decoration::reconfigure);
     connect(settings().get(), &KDecoration3::DecorationSettings::reconfigured, this, &Decoration::reconfigure);
     recalc();
