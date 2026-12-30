@@ -71,9 +71,11 @@ Workflow [`.github/workflows/build.yml`](.github/workflows/build.yml):
 ### Быстрый workflow только с ISO
 
 [`.github/workflows/iso.yml`](.github/workflows/iso.yml) запускается вручную
-(Actions → «Build ISO (fast)» → Run workflow). Он переиспользует кэш тулчейна и
-cargo target, не гоняет QEMU-смоук и не публикует релиз, а выгружает готовый
-`Winly-13.8-amd64.iso` и `.sha256` артефактом `Winly-13.8-amd64-iso` (14 дней).
+(Actions → «Build ISO (fast)» → Run workflow, параметр `tag`, по умолчанию
+`v1.0.0`). Он переиспользует кэш тулчейна и cargo target, не гоняет
+QEMU-смоук и публикует готовый ISO в **GitHub Release** с тегом `tag`:
+`Winly-13.8-amd64.iso.tar.gz.part-XX` (tgz-части < 2 ГиБ), `SHA256SUMS`,
+подпись Sigstore, `.deb`-пакеты и каталоги. Никаких artifacts.
 Локально тот же режим: `WINLY_ISO_BUILD=$PWD/build/iso bash scripts/ci-iso-only.sh`
 внутри Debian 13-контейнера.
 

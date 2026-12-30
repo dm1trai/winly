@@ -1,21 +1,30 @@
 name: Build ISO (fast)
 
 # Отдельный ручной workflow: собирает только ISO, переиспользуя кэш тулчейна
-# и cargo target от последней полной сборки. Без QEMU-смоука и без релиза —
-# готовый образ и контрольная сумма выгружаются артефактом запуска.
+# и cargo target от последней полной сборки. Без QEMU-смоука. Готовый образ
+# публикуется в GitHub Release (tgz-части < 2 ГиБ, SHA256SUMS, подпись cosign,
+# .deb-пакеты). Артефакты не используются.
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Тег GitHub Release (например, v1.0.0)"
+        required: true
+        default: "v1.0.0"
+        type: string
 
 permissions:
-  contents: read
+  contents: write
+  id-token: write
+  attestations: write
 
 concurrency:
   group: winly-iso-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   iso:
-    name: ISO only (artifact)
+    name: ISO only → GitHub Release
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -65,13 +74,19 @@ jobs:
             apps/hub/src-tauri/target
           key: winly-trixie-rust1.101-node26.15.1-pnpm11.28.5-v4-${{ github.sha }}-${{ github.run_id }}
 
-      - name: Upload ISO artifact
-        uses: actions/upload-artifact@v4
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v3
+
+      - name: Publish GitHub Release (tgz parts, checksums, signature, debs)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ inputs.tag }}
+        run: bash scripts/publish-release.sh
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
         with:
-          name: Winly-13.8-amd64-iso
-          path: |
-            dist/Winly-13.8-amd64.iso
-            dist/Winly-13.8-amd64.iso.sha256
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 14
+          subject-path: |
+            dist/release/Winly-13.8-amd64.iso.tar.gz.part-*
+            dist/release/SHA256SUMS
+            dist/release/*.deb
