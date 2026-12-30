@@ -1,0 +1,77 @@
+name: Build ISO (fast)
+
+# Отдельный ручной workflow: собирает только ISO, переиспользуя кэш тулчейна
+# и cargo target от последней полной сборки. Без QEMU-смоука и без релиза —
+# готовый образ и контрольная сумма выгружаются артефактом запуска.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: winly-iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iso:
+    name: ISO only (artifact)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: bash scripts/ci-free-space.sh
+
+      - name: Restore toolchain and cargo cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .ci-cache
+            apps/hub/src-tauri/target
+          key: winly-trixie-rust1.101-node26.15.1-pnpm11.28.5-v4-${{ github.sha }}
+          restore-keys: |
+            winly-trixie-rust1.101-node26.15.1-pnpm11.28.5-v4-
+            winly-trixie-rust1.101-node26.15.1-pnpm11.28.5-v3
+            winly-trixie-
+
+      - name: Build ISO in Debian 13 container (no QEMU smoke)
+        env:
+          WINLY_PUBLIC_BUILD: "1"
+        run: |
+          set -euo pipefail
+          mkdir -p .ci-cache
+          docker run --privileged --rm \
+            --name winly-iso-build \
+            -v "$PWD:/src" \
+            -v "$PWD/.ci-cache:/cache" \
+            -e WINLY_PUBLIC_BUILD=1 \
+            -e HOST_UID="$(id -u)" \
+            -e HOST_GID="$(id -g)" \
+            -w /src \
+            debian:trixie \
+            bash -lc 'trap "chown -R ${HOST_UID}:${HOST_GID} /src 2>/dev/null || true" EXIT; bash scripts/ci-iso-only.sh'
+          sudo chown -R "$(id -u):$(id -g)" "$PWD"
+          ls -lh dist dist/debs
+
+      - name: Save toolchain and cargo cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .ci-cache
+            apps/hub/src-tauri/target
+          key: winly-trixie-rust1.101-node26.15.1-pnpm11.28.5-v4-${{ github.sha }}-${{ github.run_id }}
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Winly-13.8-amd64-iso
+          path: |
+            dist/Winly-13.8-amd64.iso
+            dist/Winly-13.8-amd64.iso.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

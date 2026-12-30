@@ -68,6 +68,15 @@ Workflow [`.github/workflows/build.yml`](.github/workflows/build.yml):
 Локальная сборка в Debian 13 выполняется скриптом `scripts/ci-build.sh`
 (нужны root/Docker или WSL с Debian 13). Результат: `dist/Winly-13.8-amd64.iso`.
 
+### Быстрый workflow только с ISO
+
+[`.github/workflows/iso.yml`](.github/workflows/iso.yml) запускается вручную
+(Actions → «Build ISO (fast)» → Run workflow). Он переиспользует кэш тулчейна и
+cargo target, не гоняет QEMU-смоук и не публикует релиз, а выгружает готовый
+`Winly-13.8-amd64.iso` и `.sha256` артефактом `Winly-13.8-amd64-iso` (14 дней).
+Локально тот же режим: `WINLY_ISO_BUILD=$PWD/build/iso bash scripts/ci-iso-only.sh`
+внутри Debian 13-контейнера.
+
 ### Release и склейка ISO
 
 Релизные ассеты: `Winly-13.8-amd64.iso.tar.gz.part-01…`, `SHA256SUMS`,
