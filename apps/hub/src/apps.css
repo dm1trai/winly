@@ -1886,7 +1886,7 @@
   --deb-scroll: rgba(18, 28, 52, 0.24);
   --deb-accent: var(--accent, #0067c0);
   --deb-accent-ink: var(--accent-text, #005a9e);
-  --deb-accent-text: var(--accent-text, #ffffff);
+  --deb-accent-text: var(--accent-ink, #ffffff);
   --focus: var(--deb-accent-ink);
 }
 

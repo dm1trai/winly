@@ -64,7 +64,7 @@ export function Taskbar({ snapshot, command }: { snapshot: ShellSnapshot; comman
           title="Пуск"
           onClick={() => open("start")}
         >
-          <img src="./logo/winly-mark.svg" width={edition === "11" ? 24 : 21} height={edition === "11" ? 24 : 21} alt="" draggable={false} />
+          <img src="./logo/winly-mark.svg" width={edition === "11" ? 27 : 23} height={edition === "11" ? 27 : 23} alt="" draggable={false} />
         </button>
         {edition === "10" ? (
           <button
@@ -73,7 +73,7 @@ export function Taskbar({ snapshot, command }: { snapshot: ShellSnapshot; comman
             aria-label="Поиск"
             onClick={() => open("start")}
           >
-            <Glyph name="search" size={16} />
+            <Glyph name="search" size={17} />
             <span>Введите здесь текст для поиска</span>
           </button>
         ) : (
@@ -84,7 +84,7 @@ export function Taskbar({ snapshot, command }: { snapshot: ShellSnapshot; comman
             title="Поиск"
             onClick={() => open("start")}
           >
-            <Glyph name="search" size={19} />
+            <Glyph name="search" size={21} />
           </button>
         )}
         <button
@@ -94,7 +94,7 @@ export function Taskbar({ snapshot, command }: { snapshot: ShellSnapshot; comman
           title="Представление задач"
           onClick={() => open("taskview")}
         >
-          <Glyph name="taskview" size={19} />
+          <Glyph name="taskview" size={21} />
         </button>
         <div className="tb-apps" role="group" aria-label="Закреплённые и открытые приложения">
           {items.map((item) => {
@@ -108,7 +108,7 @@ export function Taskbar({ snapshot, command }: { snapshot: ShellSnapshot; comman
                   aria-label={`Открыть ${item.app.name}`}
                   onClick={() => command({ type: "launchApp", id: item.app.id })}
                 >
-                  <AppIcon icon={item.app.icon} edition={edition} size={edition === "11" ? 26 : 24} />
+                  <AppIcon icon={item.app.icon} edition={edition} size={edition === "11" ? 30 : 26} />
                 </button>
               );
             }
@@ -124,7 +124,7 @@ export function Taskbar({ snapshot, command }: { snapshot: ShellSnapshot; comman
                 onClick={() => command({ type: "toggleWindow", id: win.id })}
               >
                 <span className="tb-app-icon-wrap">
-                  <AppIcon icon={item.app.icon} edition={edition} size={edition === "11" ? 26 : 24} />
+                  <AppIcon icon={item.app.icon} edition={edition} size={edition === "11" ? 30 : 26} />
                 </span>
                 <span className="tb-label">{win.title}</span>
                 <span className="tb-indicator" aria-hidden="true" />
@@ -143,7 +143,7 @@ export function Taskbar({ snapshot, command }: { snapshot: ShellSnapshot; comman
             disabled={!bt.available}
             onClick={() => command({ type: "setBluetooth", enabled: !bt.enabled })}
           >
-            <Glyph name="chevronUp" size={14} />
+            <Glyph name="chevronUp" size={16} />
           </button>
         )}
         <button
@@ -153,7 +153,7 @@ export function Taskbar({ snapshot, command }: { snapshot: ShellSnapshot; comman
           title={!net.available ? "NetworkManager недоступен" : net.connected ? `Подключено: ${net.connection}` : "Нет подключения"}
           onClick={() => open(traySurface)}
         >
-          <Glyph name={wifiGlyph} size={17} />
+          <Glyph name={wifiGlyph} size={19} />
         </button>
         <button
           type="button"
@@ -162,7 +162,7 @@ export function Taskbar({ snapshot, command }: { snapshot: ShellSnapshot; comman
           title={vol.available ? `Громкость: ${vol.volume}%${vol.muted ? " (выключен)" : ""}` : "Аудиовыход не найден"}
           onClick={() => open(traySurface)}
         >
-          <Glyph name={vol.muted || vol.volume === 0 ? "volumeMute" : "volume"} size={18} />
+          <Glyph name={vol.muted || vol.volume === 0 ? "volumeMute" : "volume"} size={20} />
         </button>
         {bat.available && (
           <button
@@ -172,7 +172,7 @@ export function Taskbar({ snapshot, command }: { snapshot: ShellSnapshot; comman
             title={`Батарея: ${bat.percent}%${bat.charging ? ", зарядка" : ""}`}
             onClick={() => open(traySurface)}
           >
-            <Glyph name="battery" size={20} />
+            <Glyph name="battery" size={22} />
             <span>{bat.percent}%</span>
           </button>
         )}
@@ -193,7 +193,7 @@ export function Taskbar({ snapshot, command }: { snapshot: ShellSnapshot; comman
           title="Центр уведомлений"
           onClick={() => open(bellSurface)}
         >
-          <Glyph name="bell" size={17} />
+          <Glyph name="bell" size={19} />
           {notificationCount > 0 && <span className="tray-badge">{notificationCount > 9 ? "9+" : notificationCount}</span>}
         </button>
         <button

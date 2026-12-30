@@ -6,6 +6,7 @@ kde-style-breeze
 openbox
 sddm
 sddm-theme-debian-maui
+plymouth
 fonts-inter
 fonts-dejavu-core
 fonts-noto-core

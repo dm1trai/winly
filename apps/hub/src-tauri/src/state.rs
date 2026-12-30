@@ -7,13 +7,35 @@ use serde::Serialize;
 use crate::account;
 use crate::theme::{self, ThemeConfig};
 
-pub const APP_VERSION: &str = "0.1.0";
-pub const ALLOWED_MODES: [&str; 6] = ["settings", "store", "deb-installer", "installer", "oobe", "terminal"];
+pub const APP_VERSION: &str = "1.0.0";
+pub const ALLOWED_MODES: [&str; 7] = [
+    "settings",
+    "store",
+    "deb-installer",
+    "installer",
+    "oobe",
+    "terminal",
+    "askpass",
+];
+
+/// Естественный заголовок окна для каждого режима Hub.
+pub fn default_title(mode: &str) -> &'static str {
+    match mode {
+        "store" => "Магазин приложений",
+        "deb-installer" => "Установка пакетов Debian",
+        "installer" => "Установка Winly",
+        "oobe" => "Начальная настройка Winly",
+        "terminal" => "Терминал",
+        "askpass" => "Контроль учётных записей",
+        _ => "Параметры",
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CliArgs {
     pub mode: String,
     pub section: String,
+    pub prompt: String,
 }
 
 fn normalize_mode(value: Option<&str>) -> String {
@@ -49,6 +71,7 @@ impl CliArgs {
     {
         let mut flag_mode: Option<String> = None;
         let mut flag_section: Option<String> = None;
+        let mut flag_prompt: Option<String> = None;
         let mut args = args.into_iter().map(|value| value.as_ref().to_string());
         while let Some(arg) = args.next() {
             if arg == "--mode" {
@@ -63,6 +86,12 @@ impl CliArgs {
                 }
             } else if let Some(value) = arg.strip_prefix("--section=") {
                 flag_section = Some(value.to_string());
+            } else if arg == "--prompt" {
+                if let Some(value) = args.next() {
+                    flag_prompt = Some(value);
+                }
+            } else if let Some(value) = arg.strip_prefix("--prompt=") {
+                flag_prompt = Some(value.to_string());
             }
         }
         let mode = normalize_mode(flag_mode.as_deref().or(env_mode.as_deref()));
@@ -71,7 +100,12 @@ impl CliArgs {
             .map(|value| value.trim().to_string())
             .filter(|value| !value.is_empty())
             .unwrap_or_else(|| default_section(&mode).to_string());
-        Self { mode, section }
+        let prompt = flag_prompt
+            .or_else(|| std::env::var("WINLY_ASKPASS_PROMPT").ok())
+            .map(|value| value.trim().to_string())
+            .filter(|value| !value.is_empty())
+            .unwrap_or_else(|| "Введите пароль для выполнения операции".to_string());
+        Self { mode, section, prompt }
     }
 }
 
@@ -79,6 +113,7 @@ impl CliArgs {
 pub struct AppState {
     pub mode: String,
     pub section: String,
+    pub prompt: String,
 }
 
 impl AppState {
@@ -90,6 +125,7 @@ impl AppState {
         Self {
             mode: args.mode,
             section: args.section,
+            prompt: args.prompt,
         }
     }
 }
@@ -119,6 +155,7 @@ pub struct Bootstrap {
     pub hostname: String,
     pub theme: ThemeConfig,
     pub live: bool,
+    pub prompt: String,
 }
 
 /// ISO-режим: запуск с live-носителя (/run/live/medium) или принудительно через WINLY_LIVE=1.
@@ -146,6 +183,7 @@ pub fn build_bootstrap(state: &AppState) -> Bootstrap {
         hostname: account::hostname(),
         theme: theme::load_theme(),
         live: is_live(),
+        prompt: state.prompt.clone(),
     }
 }
 

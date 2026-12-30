@@ -1,0 +1,30 @@
+#!/bin/sh
+# Binary-stage hook (cwd = binary/): добавляет шрифты и подписи в live-тему GRUB.
+set -e
+
+THEME_DIR="boot/grub/live-theme"
+SRC="../chroot/usr/share/grub/themes/winly-live"
+mkdir -p "$THEME_DIR"
+
+if [ -d "$SRC" ]; then
+    [ -f "$SRC/DejaVu Sans Regular 16.pf2" ] && cp -f "$SRC/DejaVu Sans Regular 16.pf2" "$THEME_DIR/winly-16.pf2"
+    [ -f "$SRC/DejaVu Sans Regular 24.pf2" ] && cp -f "$SRC/DejaVu Sans Regular 24.pf2" "$THEME_DIR/winly-24.pf2"
+    [ -f "$SRC/DejaVu Sans Bold 24.pf2" ] && cp -f "$SRC/DejaVu Sans Bold 24.pf2" "$THEME_DIR/winly-24b.pf2"
+    [ -f "$SRC/DejaVu Sans Mono Regular 16.pf2" ] && cp -f "$SRC/DejaVu Sans Mono Regular 16.pf2" "$THEME_DIR/winly-mono.pf2"
+fi
+
+# Если grub-mkfont доступен на хосте сборки, генерируем шрифты прямо здесь.
+if command -v grub-mkfont >/dev/null 2>&1 && [ -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf ]; then
+    [ -f "$THEME_DIR/winly-16.pf2" ] || grub-mkfont -s 16 -o "$THEME_DIR/winly-16.pf2" /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf || true
+    [ -f "$THEME_DIR/winly-24.pf2" ] || grub-mkfont -s 24 -o "$THEME_DIR/winly-24.pf2" /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf || true
+    [ -f "$THEME_DIR/winly-24b.pf2" ] || grub-mkfont -s 24 -o "$THEME_DIR/winly-24b.pf2" /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf || true
+    [ -f "$THEME_DIR/winly-mono.pf2" ] || grub-mkfont -s 16 -o "$THEME_DIR/winly-mono.pf2" /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf || true
+fi
+
+# Естественные подписи меню вместо «Live system (amd64)».
+if [ -f boot/grub/grub.cfg ]; then
+    sed -i \
+        -e 's/menuentry "Live system (amd64)" --hotkey=l/menuentry "Установить Winly — Debian 13.8" --hotkey=l/' \
+        -e 's/menuentry "Live system (amd64) (fail-safe mode)"/menuentry "Установить Winly (безопасный режим)"/' \
+        boot/grub/grub.cfg || true
+fi

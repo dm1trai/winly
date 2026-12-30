@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { call, errorText } from "../bridge";
+import { call, errorText, setWindowTitle } from "../bridge";
 import { Glyph } from "../Icon";
 import type { ModeProps } from "../mode-props";
 import { defaultAccent } from "../theme";
@@ -8,6 +8,10 @@ import "../installer.css";
 
 const STEPS = ["Приветствие", "Сеть", "Учётная запись", "Готово"];
 
+/**
+ * Winly OOBE — аналог первичной настройки Windows при первом запуске
+ * установленной системы: тема, сеть, локальная учётная запись, имя компьютера.
+ */
 export function OobeMode({ bootstrap, theme, onThemeChange }: ModeProps) {
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -21,11 +25,18 @@ export function OobeMode({ bootstrap, theme, onThemeChange }: ModeProps) {
   const [wifiPassword, setWifiPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const [fullName, setFullName] = useState(bootstrap.user.fullName || "");
-  const [hostname, setHostname] = useState(bootstrap.hostname || "winly-pc");
+  const initialFullName = bootstrap.user.fullName && bootstrap.user.fullName !== "Winly" ? bootstrap.user.fullName : "";
+  const initialHostname = bootstrap.hostname && bootstrap.hostname !== "winly" ? bootstrap.hostname : "winly-pc";
+  const [fullName, setFullName] = useState(initialFullName);
+  const [username, setUsername] = useState(bootstrap.user.name && bootstrap.user.name !== "root" ? bootstrap.user.name : "winly");
+  const [hostname, setHostname] = useState(initialHostname);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [passwordChanged, setPasswordChanged] = useState(false);
+  const [appliedUsername, setAppliedUsername] = useState<string | null>(null);
+
+  useEffect(() => {
+    void setWindowTitle(step === 3 && !done ? "Начальная настройка Winly — Готово" : "Начальная настройка Winly");
+  }, [step, done]);
 
   const loadNetwork = useCallback(async () => {
     setNetworkLoading(true);
@@ -117,8 +128,10 @@ export function OobeMode({ bootstrap, theme, onThemeChange }: ModeProps) {
 
   const validateAccount = (): string | null => {
     if (fullName.trim().length < 2) return "Полное имя должно содержать минимум 2 символа";
+    if (!/^[a-z_][a-z0-9_-]{0,31}$/.test(username.trim()) || username.trim() === "root") return "Имя пользователя: строчные латинские буквы, цифры, _ и -, до 32 символов, не root";
     if (!/^[a-z0-9][a-z0-9-]{1,62}$/.test(hostname.trim()) || hostname.trim().endsWith("-")) return "Имя компьютера: строчные латинские буквы, цифры и дефис (2–63), без дефиса в конце";
-    if (password && password.length < 8) return "Новый пароль должен быть не короче 8 символов";
+    if (password.length < 8) return "Пароль должен быть не короче 8 символов";
+    if (password.length > 128) return "Пароль слишком длинный";
     if (password !== confirm) return "Пароли не совпадают";
     return null;
   };
@@ -133,8 +146,15 @@ export function OobeMode({ bootstrap, theme, onThemeChange }: ModeProps) {
     setBusy(true);
     setError(null);
     try {
-      await call("update_account", { fullName: fullName.trim(), hostname: hostname.trim(), password });
-      setPasswordChanged(Boolean(password));
+      await call("oobe_apply_account", {
+        fullName: fullName.trim(),
+        username: username.trim().toLowerCase(),
+        hostname: hostname.trim().toLowerCase(),
+        password,
+      });
+      setAppliedUsername(username.trim().toLowerCase());
+      setPassword("");
+      setConfirm("");
       setStep(3);
     } catch (reason) {
       setError(errorText(reason));
@@ -149,21 +169,16 @@ export function OobeMode({ bootstrap, theme, onThemeChange }: ModeProps) {
     setError(null);
     try {
       await call("finish_oobe");
-      try {
-        await call("power_action", { action: "logout" });
-      } catch {
-        // Сеанс можно завершить вручную; OOBE уже отмечен как пройденный.
-      }
       setDone(true);
     } catch (reason) {
       setError(errorText(reason));
-    } finally {
       setBusy(false);
     }
   };
 
   const networks = [...(network?.wifiNetworks ?? [])].sort((a, b) => Number(b.active) - Number(a.active) || b.signal - a.signal);
   const oobeEdition = theme.edition;
+  const shownUser = appliedUsername || username.trim();
 
   return (
     <div className={`oobe-mode ed-${oobeEdition} mode-${theme.colorMode}`}>
@@ -171,7 +186,7 @@ export function OobeMode({ bootstrap, theme, onThemeChange }: ModeProps) {
         <img src={`./wallpapers/win${oobeEdition}-${theme.colorMode}.svg`} alt="" />
       </div>
       <div className="oobe-brand">
-        <img src="./logo/winly-mark.svg" width={34} height={34} alt="" />
+        <img src="./logo/winly-mark.svg" width={36} height={36} alt="" />
         <span>Winly {bootstrap.version}</span>
       </div>
 
@@ -189,8 +204,8 @@ export function OobeMode({ bootstrap, theme, onThemeChange }: ModeProps) {
           <div className="oobe-done">
             <div className="oobe-done-icon"><Glyph name="check" size={34} /></div>
             <h1>Winly готов к работе</h1>
-            <p>Локальная учётная запись <strong>{bootstrap.user.name}</strong> настроена. Телеметрия не отправляется, сеть и обновления работают через стандартный Debian.</p>
-            <p className="oobe-hint">Если сеанс не закрылся автоматически, перезагрузите компьютер или выйдите из учётной записи вручную.</p>
+            <p>Учётная запись <strong>{shownUser}</strong> настроена, компьютер называется <strong>{hostname.trim()}</strong>. Сейчас рабочий стол откроется автоматически.</p>
+            <p className="oobe-hint">Если сеанс не переключился, перезагрузите компьютер.</p>
             <div className="oobe-actions">
               <button type="button" className="hub-button primary" disabled={busy} onClick={() => call<string>("power_action", { action: "reboot" }).catch((reason) => setError(errorText(reason)))}>
                 <Glyph name="restart" size={16} /> Перезагрузить компьютер
@@ -201,7 +216,7 @@ export function OobeMode({ bootstrap, theme, onThemeChange }: ModeProps) {
           <>
             <span className="oobe-eyebrow">Первый запуск</span>
             <h1>Добро пожаловать в Winly</h1>
-            <p className="oobe-lead">Выберите, как будет выглядеть система. Всё можно поменять позже в Winly Settings.</p>
+            <p className="oobe-lead">Выберите, как будет выглядеть система. Всё можно поменять позже в «Параметрах».</p>
             <div className="oobe-edition-grid" role="radiogroup" aria-label="Редакция Winly">
               {(["11", "10"] as const).map((edition) => (
                 <button
@@ -213,7 +228,7 @@ export function OobeMode({ bootstrap, theme, onThemeChange }: ModeProps) {
                   onClick={() => pickEdition(edition)}
                 >
                   <img src={`./wallpapers/win${edition}-${theme.colorMode}.svg`} alt="" />
-                  <span><strong>Winly {edition}</strong><small>{edition === "11" ? "Плавный современный Fluent-стиль" : "Классический плотный стиль Windows 10"}</small></span>
+                  <span><strong>Winly {edition}</strong><small>{edition === "11" ? "Современный Fluent-стиль" : "Классический стиль Windows 10"}</small></span>
                   <i aria-hidden="true">{theme.edition === edition && <Glyph name="check" size={12} />}</i>
                 </button>
               ))}
@@ -301,30 +316,30 @@ export function OobeMode({ bootstrap, theme, onThemeChange }: ModeProps) {
           <form onSubmit={saveAccount}>
             <span className="oobe-eyebrow">Шаг 3 из 4</span>
             <h1>Локальная учётная запись</h1>
-            <p className="oobe-lead">Аккаунт Microsoft не нужен: вы работаете в локальной учётной записи <strong>{bootstrap.user.name}</strong>.</p>
+            <p className="oobe-lead">Аккаунт Microsoft не нужен. Придумайте имя пользователя, пароль и имя компьютера — они будут действовать при входе в систему.</p>
             <div className="form-grid two-col oobe-account-grid">
               <label className="form-field">
                 <span>Полное имя</span>
-                <input type="text" value={fullName} maxLength={80} autoComplete="name" onChange={(event) => setFullName(event.target.value)} />
+                <input type="text" value={fullName} maxLength={80} autoComplete="name" placeholder="Например, Дмитрий" disabled={busy} onChange={(event) => setFullName(event.target.value)} />
               </label>
               <label className="form-field">
                 <span>Имя пользователя</span>
-                <input type="text" value={bootstrap.user.name} readOnly disabled />
+                <input type="text" value={username} maxLength={32} autoComplete="username" spellCheck={false} placeholder="dmitry" disabled={busy} onChange={(event) => setUsername(event.target.value.toLowerCase())} />
               </label>
               <label className="form-field span-2">
                 <span>Имя компьютера</span>
-                <input type="text" value={hostname} maxLength={63} spellCheck={false} autoComplete="off" onChange={(event) => setHostname(event.target.value.toLowerCase())} />
+                <input type="text" value={hostname} maxLength={63} spellCheck={false} autoComplete="off" placeholder="winly-pc" disabled={busy} onChange={(event) => setHostname(event.target.value.toLowerCase())} />
               </label>
               <label className="form-field">
-                <span>Новый пароль <small>(необязательно)</small></span>
-                <input type="password" value={password} autoComplete="new-password" placeholder="Оставить прежний" onChange={(event) => setPassword(event.target.value)} />
+                <span>Пароль</span>
+                <input type="password" value={password} autoComplete="new-password" placeholder="Не короче 8 символов" disabled={busy} onChange={(event) => setPassword(event.target.value)} />
               </label>
               <label className="form-field">
                 <span>Повторите пароль</span>
-                <input type="password" value={confirm} autoComplete="new-password" placeholder="Оставить прежний" onChange={(event) => setConfirm(event.target.value)} />
+                <input type="password" value={confirm} autoComplete="new-password" placeholder="Ещё раз" disabled={busy} onChange={(event) => setConfirm(event.target.value)} />
               </label>
             </div>
-            <p className="oobe-note"><Glyph name="shield" size={15} /> Пароль из установщика уже действует. Укажите новый, только если хотите его сменить (не короче 8 символов).</p>
+            <p className="oobe-note"><Glyph name="shield" size={15} /> Пароль понадобится для входа и для подтверждения операций администратора в окне «Контроль учётных записей».</p>
             {error && <div className="inst-alert error" role="alert"><Glyph name="warning" size={16} />{error}</div>}
             <div className="oobe-actions between">
               <button type="button" className="hub-button secondary" disabled={busy} onClick={() => { setError(null); setStep(1); }}>Назад</button>
@@ -335,12 +350,12 @@ export function OobeMode({ bootstrap, theme, onThemeChange }: ModeProps) {
           <>
             <span className="oobe-eyebrow">Шаг 4 из 4</span>
             <h1>Почти готово</h1>
-            <p className="oobe-lead">Проверьте настройки и завершите первичную настройку.</p>
+            <p className="oobe-lead">Проверьте настройки и завершите первичную настройку — рабочий стол откроется автоматически.</p>
             <div className="oobe-summary">
               <div><span>Редакция</span><strong>Winly {theme.edition} · {theme.colorMode === "dark" ? "тёмная тема" : "светлая тема"}</strong></div>
-              <div><span>Учётная запись</span><strong>{fullName.trim() || bootstrap.user.fullName} ({bootstrap.user.name}) — локальная</strong></div>
+              <div><span>Учётная запись</span><strong>{fullName.trim()} ({shownUser}) — локальная, администратор</strong></div>
               <div><span>Компьютер</span><strong>{hostname.trim()}</strong></div>
-              <div><span>Пароль</span><strong>{passwordChanged ? "Обновлён" : "Без изменений"}</strong></div>
+              <div><span>Пароль</span><strong>Установлен</strong></div>
               <div><span>Сеть</span><strong>{network?.connected ? network.connection || "Подключено" : "Без сети"}</strong></div>
               <div><span>Телеметрия</span><strong>Не отправляется</strong></div>
             </div>
@@ -352,7 +367,7 @@ export function OobeMode({ bootstrap, theme, onThemeChange }: ModeProps) {
           </>
         )}
       </section>
-      <div className="oobe-foot">Winly · Debian 13.8 trixie · локальная учётная запись, без обязательного интернета</div>
+      <div className="oobe-foot">Winly 1.0.0 · Debian 13.8 trixie · локальная учётная запись, без обязательного интернета</div>
     </div>
   );
 }

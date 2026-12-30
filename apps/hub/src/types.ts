@@ -1,6 +1,6 @@
 export type Edition = "11" | "10";
 export type ColorMode = "light" | "dark";
-export type HubMode = "settings" | "store" | "deb-installer" | "installer" | "oobe" | "terminal";
+export type HubMode = "settings" | "store" | "deb-installer" | "installer" | "oobe" | "terminal" | "askpass";
 
 export interface ThemeConfig {
   edition: Edition;
@@ -18,6 +18,7 @@ export interface Bootstrap {
   hostname: string;
   theme: ThemeConfig;
   live: boolean;
+  prompt: string;
 }
 
 export interface SystemInfo {
@@ -113,18 +114,23 @@ export interface DisplayModeInfo {
   id: string;
   width: number;
   height: number;
+  refresh: number;
   current: boolean;
+  preferred: boolean;
 }
 
 export interface DisplayOutput {
   name: string;
   connected: boolean;
+  primary: boolean;
   currentMode: string;
+  currentRefresh: number | null;
   modes: DisplayModeInfo[];
 }
 
 export interface DisplayState {
   available: boolean;
+  virtualMachine: boolean;
   outputs: DisplayOutput[];
   error: string;
 }
@@ -216,10 +222,6 @@ export interface InstallPlan {
   locale: string;
   keymap: string;
   timezone: string;
-  fullName: string;
-  username: string;
-  password: string;
-  hostname: string;
 }
 
 export interface DiskInfo {

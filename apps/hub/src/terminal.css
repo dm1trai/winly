@@ -1417,3 +1417,329 @@
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
+
+/* ==========================================================================
+   Winly 1.0: консоль в духе классического Windows PowerShell / Command Prompt.
+   Плоская тёмная шапка как в Windows Terminal, синее полотно консоли #012456,
+   без свечений и стекла.
+   ========================================================================== */
+
+.terminal-mode {
+  --tm-accent: #3b8eea;
+  --tm-bg-a: #0c0c0c;
+  --tm-bg-b: #0c0c0c;
+  --tm-text: #f2f2f2;
+  --tm-text-2: #c8c8c8;
+  --tm-muted: #9a9a9a;
+  --tm-line: rgba(255, 255, 255, 0.12);
+  --tm-line-soft: rgba(255, 255, 255, 0.07);
+  --tm-teal: #3b8eea;
+  --tm-ok: #16c60c;
+  --tm-danger: #ff7b7b;
+  --tm-r-lg: 6px;
+  --tm-r-md: 4px;
+  --tm-r-sm: 3px;
+  --tm-r-xs: 2px;
+  background: #0c0c0c !important;
+  color: #f2f2f2;
+  font-family: "Segoe UI", "Inter", "Noto Sans", system-ui, sans-serif;
+}
+
+.terminal-mode::before {
+  display: none !important;
+}
+
+.terminal-mode .tm-header {
+  background: #202020 !important;
+  border-bottom: 1px solid #2d2d2d !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.terminal-mode .tm-topbar {
+  height: 38px !important;
+  padding: 0 12px !important;
+  background: #202020 !important;
+  border-bottom: none !important;
+}
+
+.terminal-mode .tm-brand-name {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #f2f2f2 !important;
+  letter-spacing: 0 !important;
+}
+
+.terminal-mode .tm-brand-sub {
+  font-size: 11px !important;
+  color: #9d9d9d !important;
+  font-family: "JetBrains Mono", "Cascadia Mono", "DejaVu Sans Mono", monospace !important;
+}
+
+.terminal-mode .tm-logo {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 4px !important;
+  filter: none !important;
+}
+
+.terminal-mode .tm-host {
+  color: #cfcfcf !important;
+  font-family: "JetBrains Mono", "Cascadia Mono", "DejaVu Sans Mono", monospace !important;
+  font-size: 12px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.terminal-mode .tm-clear-screen {
+  color: #d6d6d6 !important;
+  background: #2f2f2f !important;
+  border: 1px solid #3c3c3c !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+.terminal-mode .tm-clear-screen:hover {
+  background: #3a3a3a !important;
+}
+
+.terminal-mode .tm-tabbar {
+  background: #202020 !important;
+  border-bottom: none !important;
+  padding: 0 8px !important;
+  min-height: 36px !important;
+  gap: 0 !important;
+}
+
+.terminal-mode .tm-tabs {
+  gap: 2px !important;
+  align-items: flex-end !important;
+}
+
+.terminal-mode .tm-tab-item {
+  height: 34px !important;
+  background: #2b2b2b !important;
+  border: none !important;
+  border-radius: 6px 6px 0 0 !important;
+  box-shadow: none !important;
+  color: #c9c9c9 !important;
+  padding: 0 4px 0 12px !important;
+  gap: 4px !important;
+}
+
+.terminal-mode .tm-tab-item:hover {
+  background: #333333 !important;
+}
+
+.terminal-mode .tm-tab-item.is-active {
+  background: #0c0c0c !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 2px 0 #3b8eea !important;
+}
+
+.terminal-mode .tm-tab {
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  color: inherit !important;
+}
+
+.terminal-mode .tm-tab-close {
+  color: #b5b5b5 !important;
+  border-radius: 4px !important;
+}
+
+.terminal-mode .tm-tab-close:hover:not(:disabled) {
+  background: #3d3d3d !important;
+  color: #ffffff !important;
+}
+
+.terminal-mode .tm-newtab {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #d0d0d0 !important;
+  height: 34px !important;
+  padding: 0 10px !important;
+  border-radius: 4px !important;
+  font-size: 12.5px !important;
+}
+
+.terminal-mode .tm-newtab:hover {
+  background: #2d2d2d !important;
+}
+
+.terminal-mode .tm-body {
+  background: #0c0c0c !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+.terminal-mode .tm-stage {
+  padding: 0 !important;
+  background: #012456 !important;
+}
+
+.terminal-mode .tm-terminal-card {
+  background: #012456 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  height: 100% !important;
+}
+
+.terminal-mode .tm-panes,
+.terminal-mode .tm-pane,
+.terminal-mode .tm-pane-inner {
+  background: #012456 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.terminal-mode .tm-term-host {
+  background: #012456 !important;
+}
+
+.terminal-mode .tm-term-host .xterm,
+.terminal-mode .tm-term-host .xterm-viewport,
+.terminal-mode .tm-term-host .xterm-screen {
+  background-color: #012456 !important;
+}
+
+.terminal-mode .tm-pane-note,
+.terminal-mode .tm-pane-error-box {
+  background: #0b2f66 !important;
+  color: #f2f2f2 !important;
+  border: 1px solid #2a5a9a !important;
+  border-radius: 4px !important;
+}
+
+.terminal-mode .tm-memory {
+  background: #171717 !important;
+  border-left: 1px solid #2d2d2d !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.terminal-mode .tm-mem-head,
+.terminal-mode .tm-mem-foot {
+  border-color: #2d2d2d !important;
+  background: transparent !important;
+}
+
+.terminal-mode .tm-mem-title {
+  font-size: 13px !important;
+  color: #f2f2f2 !important;
+  letter-spacing: 0 !important;
+}
+
+.terminal-mode .tm-cmd,
+.terminal-mode .tm-stat,
+.terminal-mode .tm-search,
+.terminal-mode .tm-sort,
+.terminal-mode .tm-btn,
+.terminal-mode .tm-clear-history {
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+.terminal-mode .tm-cmd {
+  background: #202020 !important;
+  border: 1px solid #2d2d2d !important;
+}
+
+.terminal-mode .tm-cmd:hover {
+  background: #262626 !important;
+  border-color: #3d3d3d !important;
+}
+
+.terminal-mode .tm-search,
+.terminal-mode .tm-sort {
+  background: #202020 !important;
+  border: 1px solid #2d2d2d !important;
+}
+
+.terminal-mode .tm-search-input {
+  color: #f2f2f2 !important;
+  background: transparent !important;
+}
+
+.terminal-mode .tm-search-input::placeholder {
+  color: #8a8a8a !important;
+}
+
+.terminal-mode .tm-stat-value,
+.terminal-mode .tm-cmd-count {
+  color: #f2f2f2 !important;
+}
+
+.terminal-mode .tm-cmd-text {
+  color: #f2f2f2 !important;
+  font-family: "JetBrains Mono", "Cascadia Mono", "DejaVu Sans Mono", monospace !important;
+}
+
+.terminal-mode .tm-cmd-meta,
+.terminal-mode .tm-stat-label,
+.terminal-mode .tm-mem-foot {
+  color: #9a9a9a !important;
+}
+
+.terminal-mode .tm-btn {
+  background: #2b2b2b !important;
+  border: 1px solid #3a3a3a !important;
+  color: #f2f2f2 !important;
+}
+
+.terminal-mode .tm-btn:hover:not(:disabled) {
+  background: #383838 !important;
+}
+
+.terminal-mode .tm-btn-accent {
+  background: #0f6cbd !important;
+  border-color: #0f6cbd !important;
+  color: #ffffff !important;
+}
+
+.terminal-mode .tm-btn-accent:hover:not(:disabled) {
+  background: #1a7fd4 !important;
+}
+
+.terminal-mode .tm-status {
+  background: #171717 !important;
+  border-top: 1px solid #2d2d2d !important;
+  color: #bdbdbd !important;
+  font-size: 11.5px !important;
+  min-height: 26px !important;
+  padding: 0 12px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.terminal-mode .tm-status-dot {
+  background: #16c60c !important;
+  box-shadow: none !important;
+}
+
+.terminal-mode .tm-status-text,
+.terminal-mode .tm-status-right {
+  color: #bdbdbd !important;
+  font-family: "JetBrains Mono", "Cascadia Mono", "DejaVu Sans Mono", monospace !important;
+}
+
+.terminal-mode.ed-10 .tm-tab-item,
+.terminal-mode.ed-10 .tm-cmd,
+.terminal-mode.ed-10 .tm-btn {
+  border-radius: 0 !important;
+}
+
+@media (max-width: 1080px) {
+  .terminal-mode .tm-body {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

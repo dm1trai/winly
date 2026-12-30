@@ -3,15 +3,19 @@ set -e
 
 # Rootfs files are copied by the build script and may lose executable bits.
 chmod 0440 /etc/sudoers.d/winly-live 2>/dev/null || true
+chmod 0440 /etc/sudoers.d/winly-askpass 2>/dev/null || true
 for binary in \
     /usr/bin/winly-session \
     /usr/bin/winly-settings /usr/bin/winly-store /usr/bin/winly-terminal \
     /usr/bin/winly-deb-installer /usr/bin/winly-installer /usr/bin/winly-oobe \
     /usr/bin/winly-shell /usr/bin/winly-wine-setup /usr/bin/winly-wine-run \
     /usr/lib/winly/winly-helper /usr/lib/winly/winly-installer-helper \
-    /usr/lib/winly/winly-term-hist /usr/lib/winly/winly-notifyd.py; do
+    /usr/lib/winly/winly-term-hist /usr/lib/winly/winly-notifyd.py \
+    /usr/lib/winly/winly-askpass /usr/lib/winly/winly-display-autoconf; do
     if [ -e "$binary" ]; then chmod 0755 "$binary"; fi
 done
+chmod 0644 /usr/share/plymouth/themes/winly/winly.plymouth 2>/dev/null || true
+chmod 0644 /usr/share/plymouth/themes/winly/winly.script 2>/dev/null || true
 
 # Locales, keyboard and timezone for the live user.
 sed -i 's/^# *ru_RU.UTF-8 UTF-8/ru_RU.UTF-8 UTF-8/; s/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen || true
@@ -21,6 +25,17 @@ ln -sf /usr/share/zoneinfo/Asia/Novosibirsk /etc/localtime || true
 printf 'Asia/Novosibirsk\n' > /etc/timezone
 printf 'winly\n' > /etc/hostname
 printf '127.0.0.1 localhost\n127.0.1.1 winly\n::1 localhost ip6-localhost ip6-loopback\n' > /etc/hosts
+
+# GRUB fonts for the installed theme and the live theme assets.
+if command -v grub-mkfont >/dev/null 2>&1 && [ -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf ]; then
+    for theme_dir in /usr/share/grub/themes/winly /usr/share/grub/themes/winly-live; do
+        [ -d "$theme_dir" ] || continue
+        grub-mkfont -s 16 -o "$theme_dir/DejaVu Sans Regular 16.pf2" /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf || true
+        grub-mkfont -s 24 -o "$theme_dir/DejaVu Sans Regular 24.pf2" /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf || true
+        grub-mkfont -s 24 -o "$theme_dir/DejaVu Sans Bold 24.pf2" /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf || true
+        grub-mkfont -s 16 -o "$theme_dir/DejaVu Sans Mono Regular 16.pf2" /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf || true
+    done
+fi
 
 # System services.
 systemctl enable sddm >/dev/null 2>&1 || true

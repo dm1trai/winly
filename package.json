@@ -1,6 +1,6 @@
 {
   "name": "winly",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Winly — Debian 13 desktop distribution with Windows 11/10 styled shell",
   "license": "GPL-3.0-or-later",

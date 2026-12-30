@@ -15,8 +15,9 @@ pub mod sysinfo;
 pub mod terminal;
 pub mod theme;
 pub mod updates;
+pub mod window;
 
-use tauri::State;
+use tauri::{Manager, State};
 
 use crate::state::AppState;
 
@@ -30,8 +31,17 @@ pub fn run() {
         .manage(AppState::new())
         .manage(terminal::TerminalState::default())
         .manage(installer::InstallerState::default())
+        .setup(|app| {
+            let mode = app.state::<AppState>().mode.clone();
+            window::configure_main_window(app.handle(), &mode);
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             bootstrap,
+            window::set_window_title,
+            window::askpass_submit,
+            window::askpass_cancel,
+            window::get_askpass_prompt,
             theme::get_theme,
             theme::set_theme,
             sysinfo::get_system_info,
@@ -56,11 +66,13 @@ pub fn run() {
             audio::set_default_sink,
             display::get_display_state,
             display::set_display_mode,
+            display::apply_best_display_mode,
             power::get_power_state,
             power::set_power_profile,
             power::power_action,
             account::get_account_state,
             account::update_account,
+            account::oobe_apply_account,
             account::finish_oobe,
             terminal::terminal_create,
             terminal::terminal_write,

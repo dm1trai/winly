@@ -17,8 +17,10 @@ const ICON_RULES = [
   [/winly-settings/i, "settings"],
   [/winly-store/i, "store"],
   [/winly-terminal|terminal/i, "terminal"],
-  [/winly-deb-installer/i, "files"],
-  [/winly-installer|winly-oobe/i, "settings"],
+  [/winly-deb-installer/i, "download"],
+  [/winly-installer/i, "download"],
+  [/winly-oobe/i, "settings"],
+  [/winly-askpass/i, "security"],
   [/firefox|chromium|epiphany|falkon|qutebrowser|brave|chrome/i, "browser"],
   [/dolphin|nautilus|thunar|nemo|pcmanfm|files/i, "explorer"],
   [/konsole|alacritty|kitty|tilix|terminator|terminal|xterm/i, "terminal"],
@@ -43,6 +45,54 @@ const ICON_RULES = [
   [/cloud|nextcloud|owncloud|syncthing/i, "cloud"],
   [/settings|preferences|tweaks|gparted/i, "settings"],
 ];
+
+const HUB_MODE_NAMES = {
+  settings: "Параметры",
+  store: "Магазин приложений",
+  terminal: "Терминал",
+  "deb-installer": "Установка пакетов Debian",
+  installer: "Установка Winly",
+  oobe: "Начальная настройка Winly",
+  askpass: "Контроль учётных записей",
+};
+
+/** Режим Hub из командной строки процесса: /usr/bin/winly-hub --mode store и т.п. */
+function hubModeForPid(pid) {
+  if (!pid) return null;
+  try {
+    const raw = fs.readFileSync(`/proc/${pid}/cmdline`, "utf8");
+    const args = raw.split("\0").filter(Boolean);
+    if (!args.some((arg) => /winly-hub$/.test(arg))) return null;
+    let mode = "settings";
+    for (let index = 0; index < args.length; index += 1) {
+      if (args[index] === "--mode" && args[index + 1]) mode = args[index + 1];
+      else if (args[index].startsWith("--mode=")) mode = args[index].slice("--mode=".length);
+    }
+    if (!Object.prototype.hasOwnProperty.call(HUB_MODE_NAMES, mode)) mode = "settings";
+    return mode;
+  } catch {
+    return null;
+  }
+}
+
+function hubWindowApp(pid) {
+  const mode = hubModeForPid(pid);
+  if (!mode) return null;
+  const icon = {
+    settings: "settings",
+    store: "store",
+    terminal: "terminal",
+    "deb-installer": "download",
+    installer: "download",
+    oobe: "settings",
+    askpass: "security",
+  }[mode] || "generic";
+  return {
+    id: mode === "askpass" ? "window:winly-askpass" : `winly-${mode}`,
+    name: HUB_MODE_NAMES[mode],
+    iconName: icon,
+  };
+}
 
 const CATEGORY_ICONS = [
   ["Development", "code"],
@@ -211,4 +261,6 @@ module.exports = {
   launchDesktopId,
   launchPath,
   iconForEntry,
+  hubModeForPid,
+  hubWindowApp,
 };

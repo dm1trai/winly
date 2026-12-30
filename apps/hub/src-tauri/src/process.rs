@@ -1,4 +1,5 @@
-//! Запуск внешних команд и привилегированного helper через pkexec.
+//! Запуск внешних команд и привилегированного helper через sudo -A
+//! (пароль запрашивает собственное окно Winly, см. /usr/lib/winly/winly-askpass).
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::process::{Command, Stdio};
@@ -6,6 +7,7 @@ use std::process::{Command, Stdio};
 use tauri::{AppHandle, Emitter};
 
 pub const DEFAULT_HELPER_PATH: &str = "/usr/lib/winly/winly-helper";
+pub const DEFAULT_ASKPASS_PATH: &str = "/usr/lib/winly/winly-askpass";
 pub const HELPER_LOG_EVENT: &str = "helper-log";
 
 /// Путь к helper: WINLY_HELPER_PATH или /usr/lib/winly/winly-helper.
@@ -19,6 +21,30 @@ pub fn helper_path() -> String {
 /// WINLY_HELPER_DIRECT=1 запускает helper напрямую, без pkexec (удобно для отладки).
 pub fn helper_direct() -> bool {
     matches!(std::env::var("WINLY_HELPER_DIRECT"), Ok(value) if value.trim() == "1")
+}
+
+/// Путь к askpass-помощнику: WINLY_ASKPASS_PATH или /usr/lib/winly/winly-askpass.
+pub fn askpass_path() -> String {
+    match std::env::var("WINLY_ASKPASS_PATH") {
+        Ok(value) if !value.trim().is_empty() => value,
+        _ => DEFAULT_ASKPASS_PATH.to_string(),
+    }
+}
+
+/// Готовит команду запуска привилегированного helper.
+/// В обычном режиме это `sudo -A <program>`: в live и во время OOBE срабатывает
+/// NOPASSWD-правило, в установленной системе пароль спрашивает наше окно askpass.
+pub fn privileged_command(program: &str) -> (Command, String) {
+    if helper_direct() {
+        return (Command::new(program), program.to_string());
+    }
+    let mut command = Command::new("sudo");
+    command
+        .arg("-A")
+        .arg("--")
+        .arg(program)
+        .env("SUDO_ASKPASS", askpass_path());
+    (command, format!("sudo ({program})"))
 }
 
 /// Короткая команда с LC_ALL=C. Возвращает stdout при успехе, иначе текст ошибки.
@@ -54,17 +80,7 @@ pub fn run_helper(
     stdin_data: Option<&str>,
 ) -> Result<String, String> {
     let helper = helper_path();
-    let direct = helper_direct();
-    let mut command;
-    let program_name;
-    if direct {
-        command = Command::new(&helper);
-        program_name = helper.clone();
-    } else {
-        command = Command::new("pkexec");
-        command.arg(&helper);
-        program_name = "pkexec".to_string();
-    }
+    let (mut command, program_name) = privileged_command(&helper);
     command.arg(subcommand).args(args);
     command
         .env("LC_ALL", "C.UTF-8")

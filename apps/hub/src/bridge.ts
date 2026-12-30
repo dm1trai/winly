@@ -9,6 +9,15 @@ export async function call<T>(command: string, args: Record<string, unknown> = {
   return await previewCall<T>(command, args);
 }
 
+/** Меняет заголовок окна Hub; в preview и при ошибках молча игнорируется. */
+export async function setWindowTitle(title: string): Promise<void> {
+  try {
+    await call<void>("set_window_title", { title });
+  } catch {
+    // Заголовок — не критичная часть интерфейса.
+  }
+}
+
 export async function listenEvent<T>(event: string, handler: (payload: T) => void): Promise<UnlistenFn> {
   if (isTauri) {
     return await listen<T>(event, (message) => handler(message.payload));

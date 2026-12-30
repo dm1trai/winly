@@ -28,10 +28,6 @@ pub struct InstallPlan {
     pub locale: String,
     pub keymap: String,
     pub timezone: String,
-    pub full_name: String,
-    pub username: String,
-    pub password: String,
-    pub hostname: String,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -341,40 +337,6 @@ pub fn validate_plan(plan: &InstallPlan) -> Result<(), String> {
     ) {
         return Err("Неподдерживаемый часовой пояс".to_string());
     }
-    if plan
-        .full_name
-        .chars()
-        .any(|ch| ch == '\n' || ch == '\r' || ch == ':' || ch == '\0')
-    {
-        return Err("Имя содержит недопустимые символы".to_string());
-    }
-    let full_name_len = plan.full_name.trim().chars().count();
-    if !(2..=80).contains(&full_name_len) {
-        return Err("Имя должно содержать от 2 до 80 символов".to_string());
-    }
-    if !regex_match(r"^[a-z_][a-z0-9_-]{0,31}$", &plan.username) {
-        return Err("Некорректное имя пользователя".to_string());
-    }
-    if plan.username == "root" {
-        return Err("Имя пользователя root зарезервировано".to_string());
-    }
-    if plan
-        .password
-        .chars()
-        .any(|ch| ch == '\n' || ch == '\r' || ch == '\0')
-    {
-        return Err("Пароль содержит недопустимые символы".to_string());
-    }
-    let password_len = plan.password.chars().count();
-    if !(8..=128).contains(&password_len) {
-        return Err("Пароль должен содержать от 8 до 128 символов".to_string());
-    }
-    if !regex_match(r"^[a-z0-9][a-z0-9-]{1,62}$", &plan.hostname) {
-        return Err("Некорректное имя компьютера".to_string());
-    }
-    if plan.hostname.ends_with('-') {
-        return Err("Имя компьютера не может заканчиваться дефисом".to_string());
-    }
     Ok(())
 }
 
@@ -401,7 +363,7 @@ pub async fn start_install(
     }
 }
 
-/// Запускает helper установки (напрямую или через pkexec), передаёт план на stdin,
+/// Запускает helper установки (напрямую или через sudo -A), передаёт план на stdin,
 /// построчно транслирует stdout/stderr в событие `install-log` и возвращает собранный лог.
 fn run_installer_helper(app: &AppHandle, plan: &InstallPlan) -> Result<String, String> {
     let helper = std::env::var("WINLY_INSTALLER_HELPER")
@@ -409,23 +371,10 @@ fn run_installer_helper(app: &AppHandle, plan: &InstallPlan) -> Result<String, S
         .map(|value| value.trim().to_string())
         .filter(|value| !value.is_empty())
         .unwrap_or_else(|| DEFAULT_INSTALLER_HELPER.to_string());
-    let direct = std::env::var("WINLY_HELPER_DIRECT")
-        .map(|value| value.trim() == "1")
-        .unwrap_or(false);
-
     let payload = serde_json::to_string(plan)
         .map_err(|err| format!("Не удалось подготовить план установки: {err}"))?;
 
-    let mut command;
-    let program_label;
-    if direct {
-        command = Command::new(&helper);
-        program_label = helper.clone();
-    } else {
-        command = Command::new("pkexec");
-        command.arg(&helper);
-        program_label = "pkexec".to_string();
-    }
+    let (mut command, program_label) = crate::process::privileged_command(&helper);
     command
         .env("LC_ALL", "C.UTF-8")
         .env("DEBIAN_FRONTEND", "noninteractive")

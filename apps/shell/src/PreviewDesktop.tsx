@@ -31,7 +31,7 @@ export function PreviewDesktop() {
   const requestedOverlay = params.get("overlay") || "none";
   const [snapshot, setSnapshot] = useState<ShellSnapshot>(() => makePreviewSnapshot(edition, colorMode, wallpaper));
   const [overlay, setOverlay] = useState(requestedOverlay);
-  const taskbarH = edition === "11" ? 48 : 40;
+const taskbarH = edition === "11" ? 52 : 44;
   const resolvedOverlay = edition === "10" && overlay === "quicksettings" ? "actioncenter" : overlay;
 
   const command = useCallback<CommandFn>(

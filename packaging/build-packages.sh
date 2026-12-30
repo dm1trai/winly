@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 OUT="$ROOT/dist/debs"
 WORK="$ROOT/build/packaging"
-VERSION="0.1.0"
+VERSION="1.0.0"
 rm -rf "$WORK"
 rm -f "$OUT"/winly-*.deb
 mkdir -p "$OUT" "$WORK"

@@ -96,6 +96,7 @@ fn dispatch(command: &str, args: &[String]) -> Outcome {
         "scan-wifi" => scan_wifi(),
         "network-wifi-connect" => network_wifi_connect(),
         "account-update" => account_update(),
+        "oobe-account" => oobe_account(),
         "oobe-complete" => oobe_complete(),
         "power" => power(args),
         other => Err(Failure::usage(format!(
@@ -508,6 +509,16 @@ fn account_update() -> Outcome {
 
     run_inherit("usermod", &["-c", full_name.as_str(), payload.username.as_str()])?;
 
+    apply_hostname(&hostname)?;
+
+    if !payload.password.is_empty() {
+        set_password(&payload.username, &payload.password)?;
+    }
+    Ok(())
+}
+
+/// Пишет /etc/hostname и /etc/hosts, обновляет имя в ядре.
+fn apply_hostname(hostname: &str) -> Outcome {
     write_hostname_files(&hostname)?;
 
     // hostnamectl не критичен: постоянные файлы уже записаны, ядро обновляем с запасным вариантом.
@@ -522,7 +533,7 @@ fn account_update() -> Outcome {
     let kernel_hostname = fs::read_to_string("/proc/sys/kernel/hostname")
         .map(|value| value.trim().to_string())
         .unwrap_or_default();
-    if !hostnamectl_ok || kernel_hostname != hostname {
+    if !hostnamectl_ok || kernel_hostname.as_str() != hostname {
         let _ = base_command("hostname")
             .arg(hostname.as_str())
             .stdin(Stdio::null())
@@ -530,26 +541,197 @@ fn account_update() -> Outcome {
             .stderr(Stdio::null())
             .status();
     }
+    Ok(())
+}
 
-    if !payload.password.is_empty() {
-        set_password(&payload.username, &payload.password)?;
+const DEFAULT_USER: &str = "winly";
+const OOBE_SUDOERS: &str = "/etc/sudoers.d/winly-oobe";
+const AUTOLOGIN_FILE: &str = "/etc/sddm.conf.d/50-winly-autologin.conf";
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct OobeAccountPayload {
+    full_name: String,
+    username: String,
+    hostname: String,
+    password: String,
+}
+
+fn write_mode_file(path: &str, content: &str, mode: u32) -> Result<(), String> {
+    use std::os::unix::fs::PermissionsExt;
+    if let Some(dir) = Path::new(path).parent() {
+        fs::create_dir_all(dir)
+            .map_err(|err| format!("Не удалось создать каталог {}: {err}", dir.display()))?;
+    }
+    fs::write(path, content).map_err(|err| format!("Не удалось записать {path}: {err}"))?;
+    fs::set_permissions(path, fs::Permissions::from_mode(mode))
+        .map_err(|err| format!("Не удалось выставить права на {path}: {err}"))?;
+    Ok(())
+}
+
+/// Переименовывает временную учётную запись установщика в passwd/shadow/group
+/// и родственных базах, не трогая запущенные процессы.
+fn rewrite_account_db(old: &str, new: &str, path: &str) -> Result<(), String> {
+    let Ok(text) = fs::read_to_string(path) else {
+        return Ok(());
+    };
+    let is_group_like = path.ends_with("/group") || path.ends_with("/gshadow");
+    let mut changed = false;
+    let mut output = String::new();
+    for line in text.lines() {
+        let mut fields: Vec<String> = line.split(':').map(|part| part.to_string()).collect();
+        if fields.first().map(|name| name == old).unwrap_or(false) {
+            fields[0] = new.to_string();
+            changed = true;
+        }
+        if is_group_like {
+            for index in [2usize, 3usize] {
+                if fields.len() > index && !fields[index].is_empty() {
+                    let members: Vec<String> = fields[index]
+                        .split(',')
+                        .map(|member| if member == old { new.to_string() } else { member.to_string() })
+                        .collect();
+                    let joined = members.join(",");
+                    if joined != fields[index] {
+                        fields[index] = joined;
+                        changed = true;
+                    }
+                }
+            }
+        }
+        output.push_str(&fields.join(":"));
+        output.push('\n');
+    }
+    if !changed {
+        return Ok(());
+    }
+    let temp = format!("{path}.winly-oobe.tmp");
+    let mode = fs::metadata(path).map(|meta| meta.permissions()).ok();
+    fs::write(&temp, output).map_err(|err| format!("Не удалось записать {temp}: {err}"))?;
+    if let Some(permissions) = mode {
+        let _ = fs::set_permissions(&temp, permissions);
+    }
+    fs::rename(&temp, path).map_err(|err| format!("Не удалось обновить {path}: {err}"))?;
+    Ok(())
+}
+
+/// OOBE: превращает временную учётку `winly` в настоящего пользователя с выбранными
+/// именем, логином, паролем и именем компьютера.
+fn oobe_account() -> Outcome {
+    let payload: OobeAccountPayload = read_payload()?;
+    let new_user = payload.username.trim().to_ascii_lowercase();
+    if !valid_username(&new_user) || new_user == "root" {
+        return Err(Failure::usage("Некорректное имя пользователя"));
+    }
+    let full_name = normalize_full_name(&payload.full_name)?;
+    let hostname = payload.hostname.trim().to_ascii_lowercase();
+    if !valid_hostname(&hostname) {
+        return Err(Failure::usage("Некорректное имя компьютера"));
+    }
+    if payload.password.is_empty() {
+        return Err(Failure::usage("Пароль обязателен"));
+    }
+    validate_password(&payload.password)?;
+
+    let passwd = fs::read_to_string("/etc/passwd").unwrap_or_default();
+    if !passwd.lines().any(|line| line.starts_with(&format!("{DEFAULT_USER}:"))) {
+        return Err(Failure::failed(
+            "Временная учётная запись OOBE не найдена — настройка уже выполнена",
+        ));
+    }
+
+    if new_user != DEFAULT_USER {
+        let exists = base_command("getent")
+            .args(["passwd", new_user.as_str()])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .map(|status| status.success())
+            .unwrap_or(false);
+        if exists {
+            return Err(Failure::usage("Пользователь с таким именем уже существует"));
+        }
+        for path in [
+            "/etc/passwd",
+            "/etc/shadow",
+            "/etc/group",
+            "/etc/gshadow",
+            "/etc/subuid",
+            "/etc/subgid",
+        ] {
+            rewrite_account_db(DEFAULT_USER, &new_user, path).map_err(|msg| Failure::failed(msg))?;
+        }
+        let old_home = format!("/home/{DEFAULT_USER}");
+        let new_home = format!("/home/{new_user}");
+        if Path::new(&old_home).exists() && !Path::new(&new_home).exists() {
+            fs::rename(&old_home, &new_home).map_err(|err| {
+                Failure::failed(format!("Не удалось переместить домашний каталог: {err}"))
+            })?;
+        }
+    }
+
+    run_inherit("usermod", &["-c", full_name.as_str(), new_user.as_str()])?;
+    apply_hostname(&hostname)?;
+    set_password(&new_user, &payload.password)?;
+
+    // Временное правило sudo для OOBE теперь должно указывать на новый логин.
+    write_mode_file(
+        OOBE_SUDOERS,
+        &format!("{new_user} ALL=(ALL) NOPASSWD: ALL\n"),
+        0o440,
+    )
+    .map_err(|msg| Failure::failed(msg))?;
+
+    let autologin = format!(
+        "[Autologin]\nUser={new_user}\nSession=winly.desktop\nRelogin=false\n"
+    );
+    write_mode_file(AUTOLOGIN_FILE, &autologin, 0o644).map_err(|msg| Failure::failed(msg))?;
+
+    let home = format!("/home/{new_user}");
+    let marker_dir = format!("{home}/.config/winly");
+    fs::create_dir_all(&marker_dir)
+        .map_err(|err| Failure::failed(format!("Не удалось создать {marker_dir}: {err}")))?;
+    fs::write(format!("{marker_dir}/oobe-done"), "done\n")
+        .map_err(|err| Failure::failed(format!("Не удалось записать отметку OOBE: {err}")))?;
+
+    let uid = base_command("id")
+        .args(["-u", new_user.as_str()])
+        .output()
+        .ok()
+        .filter(|output| output.status.success())
+        .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_string())
+        .unwrap_or_default();
+    let gid = base_command("id")
+        .args(["-g", new_user.as_str()])
+        .output()
+        .ok()
+        .filter(|output| output.status.success())
+        .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_string())
+        .unwrap_or_default();
+    if !uid.is_empty() && !gid.is_empty() {
+        let owner = format!("{uid}:{gid}");
+        run_inherit("chown", &["-R", owner.as_str(), home.as_str()])?;
     }
     Ok(())
 }
 
 fn oobe_complete() -> Outcome {
-    for path in [
-        "/etc/sddm.conf.d/50-winly-autologin.conf",
-        "/etc/sddm.conf.d/winly-autologin.conf",
-    ] {
-        match fs::remove_file(path) {
-            Ok(()) => {}
-            Err(err) if err.kind() == io::ErrorKind::NotFound => {}
-            Err(err) => {
-                return Err(Failure::failed(format!("Не удалось удалить {path}: {err}")));
-            }
+    // Временное NOPASSWD-правило больше не нужно: дальше пароль спрашивает окно Winly.
+    match fs::remove_file(OOBE_SUDOERS) {
+        Ok(()) => {}
+        Err(err) if err.kind() == io::ErrorKind::NotFound => {}
+        Err(err) => {
+            return Err(Failure::failed(format!("Не удалось удалить {OOBE_SUDOERS}: {err}")));
         }
     }
+    // Перезапускаем SDDM в фоне: автовход поднимет сеанс уже под настоящим пользователем.
+    let _ = base_command("systemctl")
+        .args(["--no-block", "restart", "sddm"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
     Ok(())
 }
 

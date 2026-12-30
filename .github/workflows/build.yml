@@ -80,6 +80,6 @@ jobs:
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
-            dist/release/Winly-13.8-amd64.iso.zst.part-*
+            dist/release/Winly-13.8-amd64.iso.tar.gz.part-*
             dist/release/SHA256SUMS
             dist/release/*.deb

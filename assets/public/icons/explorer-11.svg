@@ -1,13 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="264" height="264" viewBox="0 0 264 264">
   <defs>
     <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#59c7ff"/><stop offset="1" stop-color="#2667de"/>
+      <stop offset="0" stop-color="#8FD8FF"/><stop offset=".52" stop-color="#2F8CF0"/><stop offset="1" stop-color="#1A4FC4"/>
     </linearGradient>
-    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="white" stop-opacity=".85"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <rect x="12" y="16" width="240" height="240" rx="53" fill="#000" opacity=".16"/>
-  <rect x="8" y="8" width="248" height="248" rx="53" fill="url(#tile)"/><rect x="12" y="12" width="240" height="118" rx="53" fill="url(#shine)" opacity=".24"/>
-  <g transform="translate(16 16) scale(0.92)"><path d="M52 76h66l20 24h70a14 14 0 0 1 14 14v72a16 16 0 0 1-16 16H58a18 18 0 0 1-18-18V92a16 16 0 0 1 12-16Z" fill="white" opacity=".95"/><path d="M90 114h92a12 12 0 0 1 12 12v86H58v-84a14 14 0 0 1 14-14Z" fill="#5cc9ff"/></g>
+  <rect x="10" y="16" width="244" height="244" rx="60" fill="#000" opacity=".22"/>
+  <rect x="10" y="10" width="244" height="244" rx="60" fill="url(#tile)"/><rect x="10" y="10" width="244" height="128" rx="60" fill="url(#gloss)" opacity=".45"/><rect x="11.5" y="11.5" width="241" height="241" rx="58.5" fill="none" stroke="#FFFFFF" stroke-opacity=".34" stroke-width="3"/>
+  <g transform="translate(14 14) scale(0.895)">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7CCBFF"/><stop offset="1" stop-color="#2B7BE8"/></linearGradient>
+        <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE28C"/><stop offset="1" stop-color="#F6AE2D"/></linearGradient>
+      </defs>
+      <rect x="38" y="64" width="188" height="140" rx="20" fill="url(#g1)"/>
+      <rect x="52" y="80" width="160" height="92" rx="12" fill="#0E2E66" opacity=".35"/>
+      <path d="M72 150l28-34 24 22 22-28 36 40Z" fill="#9FE0FF" opacity=".85"/>
+      <circle cx="160" cy="112" r="11" fill="#FFE28C"/>
+      <path d="M28 96a18 18 0 0 1 18-18h54l20 22h78a18 18 0 0 1 18 18v10H28Z" fill="url(#g2)"/>
+      <path d="M28 112h216v62a24 24 0 0 1-24 24H52a24 24 0 0 1-24-24Z" fill="#FFD35F" opacity=".28"/>
+      <rect x="96" y="62" width="40" height="34" rx="8" fill="#2B7BE8"/>
+    </g>
 </svg>

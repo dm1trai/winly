@@ -1,13 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="264" height="264" viewBox="0 0 264 264">
   <defs>
     <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffc96b"/><stop offset="1" stop-color="#c87922"/>
+      <stop offset="0" stop-color="#FFD98A"/><stop offset=".52" stop-color="#F0A030"/><stop offset="1" stop-color="#B45A0A"/>
     </linearGradient>
-    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="white" stop-opacity=".85"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <rect x="12" y="16" width="240" height="240" rx="53" fill="#000" opacity=".16"/>
-  <rect x="8" y="8" width="248" height="248" rx="53" fill="url(#tile)"/><rect x="12" y="12" width="240" height="118" rx="53" fill="url(#shine)" opacity=".24"/>
-  <g transform="translate(16 16) scale(0.92)"><path d="M42 98l90-42 90 42-90 42Z" fill="white" opacity=".97"/><path d="M76 122v46c30 22 82 22 112 0v-46l-56 28Z" fill="white" opacity=".84"/><path d="M206 110v58" stroke="white" stroke-width="10" stroke-linecap="round"/></g>
+  <rect x="10" y="16" width="244" height="244" rx="60" fill="#000" opacity=".22"/>
+  <rect x="10" y="10" width="244" height="244" rx="60" fill="url(#tile)"/><rect x="10" y="10" width="244" height="128" rx="60" fill="url(#gloss)" opacity=".45"/><rect x="11.5" y="11.5" width="241" height="241" rx="58.5" fill="none" stroke="#FFFFFF" stroke-opacity=".34" stroke-width="3"/>
+  <g transform="translate(14 14) scale(0.895)">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E3ECFB"/></linearGradient>
+      </defs>
+      <path d="M132 44L34 92l98 48 98-48Z" fill="url(#g1)"/>
+      <path d="M34 92l98 48 98-48-16-8-82 40-82-40Z" fill="#C4D4EE"/>
+      <path d="M70 122v46c36 28 88 28 124 0v-46l-62 30Z" fill="#FFFFFF" opacity=".92"/>
+      <path d="M210 104v62" stroke="#F0A030" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="210" cy="172" r="12" fill="#F0A030"/>
+      <path d="M132 132l-24 12v36c16 8 32 8 48 0v-36Z" fill="#FFD166" opacity=".55"/>
+    </g>
 </svg>

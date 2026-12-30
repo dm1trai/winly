@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Авто-разрешение Winly: в виртуальной машине — 1920x1080, на реальном железе — максимум.
+# Использование: winly-display-autoconf [--first-run]
+set -u
+export LC_ALL=C
+FIRST_RUN=0
+[ "${1:-}" = "--first-run" ] && FIRST_RUN=1
+
+[ -n "${DISPLAY:-}" ] || exit 0
+command -v xrandr >/dev/null 2>&1 || exit 0
+QR="$(xrandr --query 2>/dev/null)" || exit 0
+
+DMI="$(cat /sys/class/dmi/id/product_name /sys/class/dmi/id/sys_vendor /sys/class/dmi/id/board_vendor /sys/class/dmi/id/bios_vendor 2>/dev/null | tr '\n' ' ' | tr 'A-Z' 'a-z')"
+VM=0
+case "$DMI" in
+    *qemu*|*kvm*|*virtualbox*|*vmware*|*bochs*|*"standard pc"*|*"virtual machine"*|*parallels*|*xen*) VM=1 ;;
+esac
+
+# Подключённые выходы, primary — первым.
+OUTPUTS="$(printf '%s\n' "$QR" | awk '
+    / connected/ {
+        name=$1; primary=0;
+        for (i=1;i<=NF;i++) if ($i=="primary") primary=1;
+        if (primary) print name;
+    }')"
+for out in $(printf '%s\n' "$QR" | awk '/ connected/ {print $1}'); do
+    case " $(echo $OUTPUTS) " in *" $out "*) ;; *) OUTPUTS="$OUTPUTS $out" ;; esac
+done
+
+apply_mode() {
+    out="$1"; mode="$2"
+    if xrandr --output "$out" --mode "$mode" >/dev/null 2>&1; then
+        return 0
+    fi
+    # Режим отсутствует в списке (частая история в ВМ): добавляем стандартный 1920x1080@60.
+    if [ "$VM" = "1" ] && command -v cvt >/dev/null 2>&1; then
+        line="$(cvt 1920 1080 60 2>/dev/null | grep '^Modeline' | head -n1)"
+        if [ -n "$line" ]; then
+            name="$(printf '%s\n' "$line" | awk '{print $2}' | tr -d '\"')"
+            params="$(printf '%s\n' "$line" | cut -d' ' -f3-)"
+            # shellcheck disable=SC2086
+            xrandr --newmode "$name" $params >/dev/null 2>&1 || true
+            xrandr --addmode "$out" "$name" >/dev/null 2>&1 || true
+            xrandr --output "$out" --mode "$name" >/dev/null 2>&1 && return 0
+        fi
+    fi
+    return 1
+}
+
+SUCCESS=0
+for out in $OUTPUTS; do
+    MODES="$(printf '%s\n' "$QR" | awk -v o="$out" '
+        $1==o && $2=="connected" {inside=1; next}
+        inside && /^[^ \t]/ {inside=0}
+        inside && $1 ~ /^[0-9]+x[0-9]+/ {print $1}
+    ' | sort -u)"
+    TARGET=""
+    if [ "$VM" = "1" ]; then
+        for mode in $MODES; do
+            if [ "$mode" = "1920x1080" ]; then TARGET="$mode"; fi
+        done
+    fi
+    if [ -z "$TARGET" ]; then
+        BEST_AREA=0
+        for mode in $MODES; do
+            w="${mode%%x*}"; rest="${mode#*x}"; h="$(printf '%s' "$rest" | sed 's/[^0-9].*$//')"
+            case "$w$h" in ''|*[!0-9]*) continue ;; esac
+            area=$((w * h))
+            if [ "$area" -gt "$BEST_AREA" ]; then BEST_AREA=$area; TARGET="$mode"; fi
+        done
+    fi
+    if [ -n "$TARGET" ] && apply_mode "$out" "$TARGET"; then
+        echo "winly-display-autoconf: $out -> $TARGET (vm=$VM)"
+        SUCCESS=1
+    fi
+done
+
+if [ "$SUCCESS" = "1" ] && [ "$FIRST_RUN" = "1" ]; then
+    mkdir -p "$HOME/.local/share/winly" 2>/dev/null || true
+    : > "$HOME/.local/share/winly/display-inited" 2>/dev/null || true
+fi
+exit 0

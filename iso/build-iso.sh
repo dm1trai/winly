@@ -41,7 +41,7 @@ lb config noauto \
     --archive-areas "main contrib non-free non-free-firmware" \
     --linux-flavours amd64 \
     --linux-packages "linux-image" \
-    --bootloaders "syslinux grub-efi" \
+    --bootloaders "grub-pc grub-efi" \
     --apt-recommends false \
     --iso-application "Winly" \
     --iso-preparer "Winly Project" \

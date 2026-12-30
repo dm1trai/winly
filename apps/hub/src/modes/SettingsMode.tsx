@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ModeProps } from "../mode-props";
 import { Glyph, type GlyphName } from "../Icon";
+import { setWindowTitle } from "../bridge";
 import { AppearancePage, SoundPage } from "../pages/Personalization";
 import { AboutPage, AccountPage, DisplayPage, PowerPage } from "../pages/SystemPages";
 import { NetworkPage } from "../pages/NetworkPage";
-import { ComponentsPage, StorePage, UpdatesPage } from "../pages/AppsPages";
-import { DebInstallerCore } from "../pages/DebInstaller";
+import { UpdatesPage } from "../pages/AppsPages";
 
 interface SectionDef {
   id: string;
@@ -23,18 +23,14 @@ const SECTIONS: SectionDef[] = [
   { id: "network", title: "Сеть и Интернет", short: "Wi‑Fi и подключения", icon: "network", group: "Система", keywords: "wifi wi-fi интернет networkmanager ethernet" },
   { id: "power", title: "Питание и батарея", short: "Профили и действия питания", icon: "power", group: "Система", keywords: "батарея заряд перезагрузка выключение сеанс" },
   { id: "account", title: "Учётная запись", short: "Локальный пользователь и компьютер", icon: "user", group: "Система", keywords: "пользователь пароль имя компьютер hostname" },
-  { id: "store", title: "Winly Store", short: "205 приложений Debian 13", icon: "store", group: "Приложения", keywords: "магазин приложения установить store" },
-  { id: "components", title: "Компоненты и приложения", short: "Наборы программ для установки", icon: "apps", group: "Приложения", keywords: "компоненты пакеты наборы wine офис игры" },
-  { id: "updates", title: "Центр обновлений", short: "Обновления Debian и Winly", icon: "update", group: "Приложения", keywords: "обновления apt upgrade безопасность" },
-  { id: "deb", title: "Установка .deb", short: "Графический установщик пакетов", icon: "download", group: "Приложения", keywords: "deb пакет установить dpkg apt" },
-  { id: "about", title: "О системе", short: "Winly 0.1.0 на базе Debian 13.8", icon: "info", group: "Система", keywords: "информация версия ядро процессор память диски лицензия" },
+  { id: "updates", title: "Центр обновлений", short: "Обновления Debian и Winly", icon: "update", group: "Обслуживание", keywords: "обновления apt upgrade безопасность" },
+  { id: "about", title: "О системе", short: "Winly 1.0.0 на базе Debian 13.8", icon: "info", group: "Система", keywords: "информация версия ядро процессор память диски лицензия" },
 ];
 
 const SECTION_IDS = new Set(SECTIONS.map((section) => section.id));
 
 export function SettingsMode({ bootstrap, theme, onThemeChange }: ModeProps) {
   const initial = (() => {
-    if (bootstrap.mode === "store") return "store";
     if (bootstrap.section && SECTION_IDS.has(bootstrap.section)) return bootstrap.section;
     return "appearance";
   })();
@@ -67,6 +63,10 @@ export function SettingsMode({ bootstrap, theme, onThemeChange }: ModeProps) {
   }, [filtered]);
 
   const current = SECTIONS.find((section) => section.id === active) || SECTIONS[0];
+
+  useEffect(() => {
+    void setWindowTitle(`Параметры — ${current.title}`);
+  }, [current.id, current.title]);
 
   const select = (id: string) => {
     if (!SECTION_IDS.has(id)) return;
@@ -105,21 +105,8 @@ export function SettingsMode({ bootstrap, theme, onThemeChange }: ModeProps) {
     case "network":
       page = <NetworkPage />;
       break;
-    case "store":
-      page = <StorePage />;
-      break;
-    case "components":
-      page = <ComponentsPage />;
-      break;
     case "updates":
       page = <UpdatesPage />;
-      break;
-    case "deb":
-      page = (
-        <div className="settings-page settings-deb-page">
-          <div className="settings-deb-wrap"><DebInstallerCore /></div>
-        </div>
-      );
       break;
     default:
       page = <AppearancePage theme={theme} onThemeChange={onThemeChange} />;

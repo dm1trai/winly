@@ -64,7 +64,7 @@ let stopWatchingConfig = null;
 const isLinux = process.platform === "linux";
 
 function taskbarHeight() {
-  return config.edition === "11" ? 48 : 40;
+  return config.edition === "11" ? 52 : 44;
 }
 
 function workAreaHeight() {
@@ -360,6 +360,10 @@ function normalizeToken(value) {
 }
 
 function findAppForWindow(windowInfo) {
+  // Окна Winly Hub (Параметры, Магазин, Терминал, установщик, OOBE, askpass)
+  // различаем по режиму в командной строке процесса, а не по общему WM_CLASS.
+  const hubApp = appStore.hubWindowApp(windowInfo.pid);
+  if (hubApp) return hubApp;
   const wm = windowInfo.wmClassLower;
   const clsClass = wm.includes(".") ? wm.slice(wm.lastIndexOf(".") + 1) : wm;
   const candidates = [];
@@ -445,6 +449,16 @@ async function pollWindows() {
       };
     });
     windows = mapped;
+    // Полноэкранные окна (видео, игры, установщик) не должны перекрываться панелью задач.
+    if (taskbarWin && !taskbarWin.isDestroyed()) {
+      const fullscreenActive = mapped.some((win) => win.active && win.fullscreen);
+      if (fullscreenActive) {
+        if (taskbarWin.isVisible()) taskbarWin.hide();
+        hideAllPopups();
+      } else if (!taskbarWin.isVisible()) {
+        taskbarWin.showInactive();
+      }
+    }
     const active = mapped.find((w) => w.active) || null;
     const activeId = active ? active.id : null;
     if (currentSurface && active && active.pid !== process.pid && activeId !== lastActiveWindow) {
@@ -796,6 +810,7 @@ app.whenReady().then(() => {
   refreshNotifications();
   screen.on("display-metrics-changed", () => {
     display = screen.getPrimaryDisplay();
+    hideAllPopups();
     if (desktopWin && !desktopWin.isDestroyed()) desktopWin.setBounds(display.bounds);
     if (taskbarWin && !taskbarWin.isDestroyed()) {
       const h = taskbarHeight();

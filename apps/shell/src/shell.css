@@ -2568,3 +2568,290 @@ button.calendar-cell:hover {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   Winly 1.0: панель задач — ровная сетка, крупные иконки, один ритм.
+   Win11: 52 px, слоты 44x44, иконки 30 px, трей 40x44, часы 12.5/12.5 px.
+   Win10: 44 px, кнопки 44 px, иконки 26 px, подписи окон 13 px.
+   ========================================================================== */
+
+.winly-ui { --taskbar-h: 52px; }
+.winly-ui.ed-10 { --taskbar-h: 44px; }
+
+.taskbar {
+  border-top: 1px solid var(--taskbar-border);
+}
+
+.taskbar-11 {
+  background: var(--taskbar-bg);
+}
+
+.taskbar-11 .tb-main {
+  height: 100%;
+  gap: 4px;
+  max-width: calc(100% - 340px);
+}
+
+.taskbar-11 .tb-side-left,
+.taskbar-11 .tb-side-right {
+  display: none;
+}
+
+.taskbar-10 .tb-main {
+  gap: 0;
+  padding-left: 4px;
+}
+
+/* Start and system buttons */
+
+.tb-start,
+.tb-button {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  transition: background 140ms ease;
+}
+
+.taskbar-11 .tb-start,
+.taskbar-11 .tb-button {
+  height: 44px;
+}
+
+.tb-start img {
+  border-radius: 7px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.22));
+}
+
+.taskbar-10 .tb-start,
+.taskbar-10 .tb-button {
+  width: 46px;
+  height: 100%;
+  border-radius: 0;
+}
+
+.taskbar-10 .tb-searchbox {
+  height: 32px;
+  margin: 0 6px;
+  padding: 0 12px;
+  gap: 9px;
+  border-radius: 0;
+  font-size: 13px;
+}
+
+/* App slots */
+
+.tb-apps {
+  gap: 4px;
+  height: 100%;
+  align-items: center;
+}
+
+.taskbar-10 .tb-apps {
+  gap: 0;
+  margin-left: 2px;
+}
+
+.tb-app {
+  height: 44px;
+  min-width: 44px;
+  padding: 0 8px;
+  gap: 9px;
+  border-radius: 6px;
+  transition: background 140ms ease;
+}
+
+.taskbar-10 .tb-app {
+  height: 100%;
+  min-width: 44px;
+  padding: 0 9px;
+  border-radius: 0;
+}
+
+.tb-window {
+  max-width: 204px;
+  padding: 0 8px;
+}
+
+.tb-window.show-label {
+  padding: 0 12px 0 8px;
+  justify-content: flex-start;
+  gap: 9px;
+}
+
+.tb-window.active {
+  background: var(--hover);
+}
+
+.taskbar-11 .tb-window.active {
+  background: var(--hover);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+}
+
+.winly-ui.mode-light .taskbar-11 .tb-window.active {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.winly-ui.mode-dark .taskbar-11 .tb-window.active {
+  background: rgba(255, 255, 255, 0.085);
+}
+
+.tb-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.taskbar-10 .tb-window {
+  width: 156px;
+  max-width: 156px;
+}
+
+.taskbar-10 .tb-window.show-label {
+  width: 156px;
+  padding: 0 10px;
+}
+
+.taskbar-10 .tb-label {
+  font-size: 13px;
+}
+
+.tb-app-icon-wrap {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+
+.taskbar-10 .tb-app-icon-wrap {
+  width: 26px;
+  height: 26px;
+}
+
+/* Running indicators */
+
+.taskbar-11 .tb-indicator {
+  bottom: 4px;
+  width: 8px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--taskbar-text);
+  opacity: 0.55;
+}
+
+.taskbar-11 .tb-window:hover .tb-indicator {
+  opacity: 0.85;
+}
+
+.taskbar-11 .tb-window.active .tb-indicator {
+  width: 18px;
+  height: 3px;
+  background: var(--accent);
+  opacity: 1;
+}
+
+.taskbar-10 .tb-indicator {
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+}
+
+/* Tray */
+
+.taskbar-11 .tb-tray {
+  padding-right: 4px;
+  gap: 2px;
+}
+
+.tb-tray {
+  align-items: center;
+  gap: 2px;
+}
+
+.tray-button {
+  width: 40px;
+  height: 44px;
+  border-radius: 6px;
+  transition: background 140ms ease;
+}
+
+.taskbar-10 .tray-button {
+  width: 38px;
+  height: 100%;
+  border-radius: 0;
+}
+
+.tray-chevron {
+  width: 32px;
+}
+
+.tray-battery {
+  width: auto;
+  padding: 0 8px;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.tray-clock {
+  min-width: 88px;
+  padding: 0 10px;
+  gap: 1px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  line-height: 1.25;
+  font-weight: 500;
+}
+
+.taskbar-10 .tray-clock {
+  border-radius: 0;
+  padding: 0 11px;
+  min-width: 84px;
+}
+
+.tray-date {
+  font-size: 12.5px;
+  font-weight: 400;
+  opacity: 0.92;
+}
+
+.tray-bell {
+  position: relative;
+}
+
+.tray-badge {
+  top: 4px;
+  right: 3px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.show-desktop {
+  width: 10px;
+  margin-left: 4px;
+  border-left: 1px solid var(--taskbar-border);
+  transition: background 140ms ease;
+}
+
+.taskbar-10 .show-desktop {
+  width: 8px;
+  margin-left: 2px;
+}
+
+/* Compact screens: keep the bar usable on 1280 px and below. */
+@media (max-width: 1366px) {
+  .taskbar-11 .tb-main {
+    max-width: calc(100% - 320px);
+  }
+  .tb-window.show-label {
+    max-width: 160px;
+  }
+  .taskbar-10 .tb-window,
+  .taskbar-10 .tb-window.show-label {
+    width: 132px;
+    max-width: 132px;
+  }
+}

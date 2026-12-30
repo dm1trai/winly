@@ -79,10 +79,6 @@ struct InstallPlan {
     locale: String,
     keymap: String,
     timezone: String,
-    full_name: String,
-    username: String,
-    password: String,
-    hostname: String,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -183,40 +179,6 @@ fn validate_plan(plan: &InstallPlan) -> Result<(), String> {
         "Europe/Moscow" | "Asia/Novosibirsk" | "Europe/Berlin" | "UTC" | "America/New_York"
     ) {
         return Err("Неподдерживаемый часовой пояс".to_string());
-    }
-    if plan
-        .full_name
-        .chars()
-        .any(|ch| ch == '\n' || ch == '\r' || ch == ':' || ch == '\0')
-    {
-        return Err("Имя содержит недопустимые символы".to_string());
-    }
-    let full_name_len = plan.full_name.trim().chars().count();
-    if !(2..=80).contains(&full_name_len) {
-        return Err("Имя должно содержать от 2 до 80 символов".to_string());
-    }
-    if !regex_match(r"^[a-z_][a-z0-9_-]{0,31}$", &plan.username) {
-        return Err("Некорректное имя пользователя".to_string());
-    }
-    if plan.username == "root" {
-        return Err("Имя пользователя root зарезервировано".to_string());
-    }
-    if plan
-        .password
-        .chars()
-        .any(|ch| ch == '\n' || ch == '\r' || ch == '\0')
-    {
-        return Err("Пароль содержит недопустимые символы".to_string());
-    }
-    let password_len = plan.password.chars().count();
-    if !(8..=128).contains(&password_len) {
-        return Err("Пароль должен содержать от 8 до 128 символов".to_string());
-    }
-    if !regex_match(r"^[a-z0-9][a-z0-9-]{1,62}$", &plan.hostname) {
-        return Err("Некорректное имя компьютера".to_string());
-    }
-    if plan.hostname.ends_with('-') {
-        return Err("Имя компьютера не может заканчиваться дефисом".to_string());
     }
     Ok(())
 }
@@ -583,15 +545,12 @@ fn configure_system(
     );
     write_file(&format!("{TARGET}/etc/fstab"), &fstab)?;
 
+    // Имя компьютера, логин и пароль задаются в OOBE при первом запуске,
+    // поэтому установщик использует нейтральное временное имя.
     reporter.info("configure", "Настройка имени компьютера и /etc/hosts…", 60);
-    write_file(
-        &format!("{TARGET}/etc/hostname"),
-        &format!("{}\n", plan.hostname),
-    )?;
-    let hosts = format!(
-        "127.0.0.1 localhost\n127.0.1.1 {}\n::1 localhost ip6-localhost ip6-loopback\n",
-        plan.hostname
-    );
+    write_file(&format!("{TARGET}/etc/hostname"), "winly-pc\n")?;
+    let hosts =
+        "127.0.0.1 localhost\n127.0.1.1 winly-pc\n::1 localhost ip6-localhost ip6-loopback\n";
     write_file(&format!("{TARGET}/etc/hosts"), &hosts)?;
 
     reporter.info(
@@ -726,51 +685,45 @@ fn configure_chroot(reporter: &mut Reporter, plan: &InstallPlan) -> Result<(), S
             .map_err(|err| format!("Не удалось обновить initramfs: {err}"))?;
     }
 
-    reporter.info(
-        "chroot",
-        &format!("Создание пользователя {}…", plan.username),
-        72,
-    );
-    // The live session creates the temporary "winly" account at boot, and rsync
-    // copies its /etc/passwd, /etc/shadow and group databases. Remove it before
-    // creating the real account, otherwise names collide or a passwordless live
-    // account remains on the installed system.
+    reporter.info("chroot", "Подготовка учётной записи для первого запуска…", 72);
+    // Live-сессия создаёт временную учётку winly, и rsync переносит её базы
+    // passwd/shadow/group. Удаляем её и создаём чистую временную учётку
+    // с блокированным паролем: настоящего пользователя создаст OOBE.
     if chroot_run("getent", &["passwd", "winly"]).is_ok() {
         let _ = chroot_run("userdel", &["-f", "-r", "winly"]);
     }
-    let full_name = plan.full_name.trim();
     chroot_run(
         "useradd",
-        &[
-            "-m",
-            "-s",
-            "/bin/bash",
-            "-c",
-            full_name,
-            plan.username.as_str(),
-        ],
+        &["-m", "-s", "/bin/bash", "-c", "Winly", "winly"],
     )
-    .map_err(|err| format!("Не удалось создать пользователя: {err}"))?;
+    .map_err(|err| format!("Не удалось создать временную учётную запись: {err}"))?;
+    let _ = chroot_run("passwd", &["-l", "winly"]);
 
     reporter.info("chroot", "Добавление пользователя в системные группы…", 74);
     for group in USER_GROUPS {
         if chroot_run("getent", &["group", group]).is_ok() {
-            chroot_run("usermod", &["-aG", group, plan.username.as_str()])
+            chroot_run("usermod", &["-aG", group, "winly"])
                 .map_err(|err| format!("Не удалось добавить пользователя в группу {group}: {err}"))?;
         }
     }
 
-    reporter.info("chroot", "Установка пароля пользователя…", 76);
-    let password_line = format!("{}:{}\n", plan.username, plan.password);
-    chroot_run_input("chpasswd", &[], &password_line)
-        .map_err(|err| format!("Не удалось установить пароль: {err}"))?;
+    // Временное правило: OOBE (запущенный от winly) может вызвать helper без пароля.
+    // oobe-complete удаляет файл, а до этого момента пароль пользователю не нужен.
+    reporter.info("chroot", "Подготовка прав для мастера первого запуска…", 76);
+    let oobe_sudoers = "winly ALL=(ALL) NOPASSWD: ALL\n";
+    write_file(&format!("{TARGET}/etc/sudoers.d/winly-oobe"), oobe_sudoers)?;
+    run(
+        "chmod",
+        &["0440", &format!("{TARGET}/etc/sudoers.d/winly-oobe")],
+    )
+    .map_err(|err| format!("Не удалось выставить права на sudoers.d/winly-oobe: {err}"))?;
 
     reporter.info(
         "chroot",
         "Настройка оформления и домашнего каталога…",
         78,
     );
-    let home = format!("{TARGET}/home/{}", plan.username);
+    let home = format!("{TARGET}/home/winly");
     let theme = format!(
         "edition={}\ncolor_mode={}\naccent={}\nanimations=true\nwallpaper=\n",
         plan.edition, plan.color_mode, plan.accent
@@ -780,9 +733,9 @@ fn configure_chroot(reporter: &mut Reporter, plan: &InstallPlan) -> Result<(), S
         let path = format!("{home}/{dir}");
         fs::create_dir_all(&path).map_err(|err| format!("Не удалось создать {path}: {err}"))?;
     }
-    let uid_text = chroot_run("id", &["-u", plan.username.as_str()])
+    let uid_text = chroot_run("id", &["-u", "winly"])
         .map_err(|err| format!("Не удалось определить uid пользователя: {err}"))?;
-    let gid_text = chroot_run("id", &["-g", plan.username.as_str()])
+    let gid_text = chroot_run("id", &["-g", "winly"])
         .map_err(|err| format!("Не удалось определить gid пользователя: {err}"))?;
     let uid = uid_text.trim();
     let gid = gid_text.trim();
@@ -802,7 +755,7 @@ fn configure_chroot(reporter: &mut Reporter, plan: &InstallPlan) -> Result<(), S
     fs::create_dir_all(&sddm_dir).map_err(|err| format!("Не удалось создать {sddm_dir}: {err}"))?;
     let autologin = format!(
         "[Autologin]\nUser={}\nSession=winly.desktop\nRelogin=false\n",
-        plan.username
+        "winly"
     );
     write_file(
         &format!("{TARGET}/etc/sddm.conf.d/50-winly-autologin.conf"),
@@ -818,12 +771,12 @@ fn install_grub(reporter: &mut Reporter, plan: &InstallPlan) -> Result<(), Strin
     let theme_file = format!("{TARGET}/usr/share/grub/themes/winly/theme.txt");
     let mut grub_default = String::new();
     grub_default.push_str("GRUB_DEFAULT=0\n");
-    grub_default.push_str("GRUB_TIMEOUT=3\n");
+    grub_default.push_str("GRUB_TIMEOUT=5\n");
     grub_default.push_str("GRUB_DISTRIBUTOR=\"Winly\"\n");
     grub_default.push_str("GRUB_CMDLINE_LINUX_DEFAULT=\"quiet splash\"\n");
     grub_default.push_str("GRUB_CMDLINE_LINUX=\"\"\n");
     grub_default.push_str("GRUB_TIMEOUT_STYLE=menu\n");
-    grub_default.push_str("GRUB_GFXMODE=1024x768,auto\n");
+    grub_default.push_str("GRUB_GFXMODE=1920x1080,1280x720,1024x768,auto\n");
     if Path::new(&theme_file).exists() {
         grub_default.push_str("GRUB_THEME=\"/boot/grub/themes/winly/theme.txt\"\n");
     }

@@ -144,7 +144,7 @@ class Notifications:
         return ["body", "body-markup", "icon-static", "persistence"]
 
     def GetServerInformation(self):
-        return ("Winly Notifications", "Winly", "0.1.0", "1.2")
+        return ("Winly Notifications", "Winly", "1.0.0", "1.2")
 
     def ClearAll(self):
         ids = [int(item.get("id", 0)) for item in store.items]

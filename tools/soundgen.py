@@ -291,362 +291,406 @@ def finalize(mix: Mix, reverb: float = 0.28, decay: float = 0.55, seed: int = 1,
 
 
 def render_event(event_id: str, edition: str) -> np.ndarray:
+    """Windows-flavoured arrangements.
+
+    Win10: тёплый FM-«электропиано»/колокольчик, плотные мажорные трезвучия,
+           короткая комната — «та-да-да-ДАА» в духе Windows Logon.
+    Win11: воздушные стеклянные колокольчики, широкие квинты и большие терции,
+           длинный светлый холл, шёпот воздуха — «мерцающий» мягкий вздох.
+
+    Нотами описаны вайбы, а не копии проприетарных файлов Microsoft:
+      startup  11: D5 E5 F#5 A5 B5 D6 (восходящее пентатоническое арпеджио D-dur)
+      startup  10: D4 A4 D5 F#5 A5       (героическое восходящее D-dur)
+      logon    10: D5 F#5 A5 D6          (быстрый восходящий аккорд-«динь»)
+      logon    11: A5 D6                 (две воздушные ноты)
+      notify   10: A6 F#6                (яркий «динь-дон» сверху вниз)
+      notify   11: A5 D6                 (мягкий восходящий «блинг»)
+      error    10: A4 F4                 (низкое нисходящее «дун-дун»)
+      error    11: F#4 D4                (приглушённое нисходящее)
+      question 10: C5 E5 G5              (вопросительное восходящее трезвучие)
+      mail     10: F5 A5 C6              (быстрая почтовая трель)
+      device   10: A6 E6                 (классический «дзинь» оборудования)
+      new-hw   10: D5 E5 F#5 A5          (короткое арпеджио)
+    """
     e = edition
     if event_id == "startup":
         if e == "10":
+            dur = 3.1
+            m = Mix(dur)
+            add_pad_chord(m, [38, 50, 57, 62, 66], 0.0, 3.0, amp=0.11, attack=0.18, release=1.5, bright=0.52)
+            m.add(0.0, thump(96, 0.26, amp=0.17, end_ratio=0.58))
+            add_air(m, 0.0, 1.3, amp=0.02, seed=101, low=700, high=6000, attack=0.22, release=0.4)
+            # «Та-да-да-ДАА»: героическое восходящее D-dur.
+            add_warm_notes(m, [62, 69, 74], [0.0, 0.24, 0.47], 2.3, amp=0.30, bright=0.66)
+            add_warm_notes(m, [78, 81], [0.72, 0.98], 2.1, amp=0.33, bright=0.72)
+            add_warm_notes(m, [86], [1.32], 1.6, amp=0.11, bright=0.55)
+            add_glass_notes(m, [86, 90], [0.98, 1.16], 1.4, amp=0.045, bright=1.0, shimmer=0.3)
+            mix = finalize(m, reverb=0.3, decay=0.66, seed=110, peak=0.9, width=1.18)
+        else:
             dur = 3.4
             m = Mix(dur)
-            add_pad_chord(m, [43, 50, 59, 64], 0.0, 3.2, amp=0.10, attack=0.22, release=1.55, bright=0.5)
-            add_air(m, 0.0, 1.4, amp=0.018, seed=101, low=800, high=6500, attack=0.2, release=0.35)
-            m.add(0.0, thump(120, 0.22, amp=0.14))
-            add_warm_notes(m, [67, 74, 79, 83], [0.02, 0.30, 0.58, 0.90], 2.35, amp=0.30, bright=0.62)
-            add_warm_notes(m, [86], [1.38], 1.8, amp=0.08, bright=0.5)
-            mix = finalize(m, reverb=0.34, decay=0.72, seed=110, peak=0.89)
-        else:
-            dur = 3.85
-            m = Mix(dur)
-            add_air(m, 0.0, 2.3, amp=0.035, seed=111, low=1600, high=11000, attack=0.32, release=0.8)
-            add_pad_chord(m, [50, 57, 62, 64, 69], 0.0, 3.7, amp=0.085, attack=0.46, release=1.9, bright=0.62)
-            add_glass_notes(m, [74, 81, 88, 90, 93], [0.08, 0.23, 0.40, 0.60, 0.82], 2.25, amp=0.24, bright=1.06, shimmer=0.58)
-            add_glass_notes(m, [98], [1.15], 1.5, amp=0.055, bright=0.95, shimmer=0.75)
-            add_sparkles(m, [0.96, 1.18, 1.42, 1.58], amp=0.028)
-            mix = finalize(m, reverb=0.43, decay=0.92, seed=111)
+            add_air(m, 0.0, 2.5, amp=0.04, seed=111, low=1500, high=11000, attack=0.4, release=1.0)
+            add_pad_chord(m, [50, 57, 62, 66, 69], 0.0, 3.3, amp=0.08, attack=0.5, release=1.9, bright=0.62)
+            # Восходящее пентатоническое арпеджио D5 E5 F#5 A5 B5 D6.
+            add_glass_notes(m, [74, 76, 78, 81, 83, 86], [0.05, 0.19, 0.33, 0.48, 0.64, 0.82], 2.3, amp=0.22, bright=1.08, shimmer=0.6)
+            add_glass_notes(m, [90], [1.08], 1.7, amp=0.06, bright=0.96, shimmer=0.75)
+            add_sparkles(m, [0.9, 1.08, 1.3, 1.5], [98, 102, 105, 107], amp=0.03)
+            mix = finalize(m, reverb=0.46, decay=0.98, seed=111, peak=0.86, width=1.3)
         return mix
     if event_id == "shutdown":
         if e == "10":
+            dur = 2.5
+            m = Mix(dur)
+            add_pad_chord(m, [38, 50, 57, 62], 0.0, dur, amp=0.09, attack=0.14, release=1.5, bright=0.46)
+            m.add(0.0, thump(88, 0.24, amp=0.12, end_ratio=0.56))
+            # Нисходящее D-dur: A5 F#5 D5 A4.
+            add_warm_notes(m, [81, 78, 74, 69], [0.0, 0.23, 0.49, 0.78], 1.8, amp=0.3, bright=0.58)
+            add_warm_notes(m, [62], [1.08], 1.3, amp=0.14, bright=0.42)
+            mix = finalize(m, reverb=0.3, decay=0.64, seed=210, peak=0.87)
+        else:
             dur = 2.7
             m = Mix(dur)
-            add_pad_chord(m, [43, 50, 59], 0.0, dur, amp=0.085, attack=0.16, release=1.5, bright=0.48)
-            add_warm_notes(m, [74, 71, 67, 62], [0.0, 0.25, 0.53, 0.82], 1.95, amp=0.28, bright=0.56)
-            m.add(0.0, warm_bell(midi(43), 2.3, amp=0.115, bright=0.38))
-            mix = finalize(m, reverb=0.32, decay=0.68, seed=210, peak=0.86)
-        else:
-            dur = 2.9
-            m = Mix(dur)
-            add_air(m, 0.0, 1.8, amp=0.03, seed=211, attack=0.18, release=0.6)
-            add_pad_chord(m, [62, 69, 76], 0.0, dur, amp=0.072, attack=0.2, release=1.85, bright=0.58)
-            add_glass_notes(m, [90, 86, 81, 78, 74], [0.0, 0.17, 0.37, 0.59, 0.82], 1.8, amp=0.2, bright=1.0, shimmer=0.42)
-            add_sparkles(m, [0.32, 0.7, 1.02], [98, 95, 102], amp=0.022)
-            mix = finalize(m, reverb=0.42, decay=0.86, seed=211, peak=0.85)
+            add_air(m, 0.0, 1.9, amp=0.032, seed=211, attack=0.16, release=0.6)
+            add_pad_chord(m, [50, 57, 62, 66], 0.0, dur, amp=0.07, attack=0.2, release=1.8, bright=0.55)
+            # Нисходящие «капли» D6 A5 F#5 D5.
+            add_glass_notes(m, [86, 81, 78, 74], [0.0, 0.2, 0.42, 0.68], 1.8, amp=0.2, bright=0.98, shimmer=0.4)
+            add_sparkles(m, [0.4, 0.72, 1.02], [98, 93, 102], amp=0.022)
+            mix = finalize(m, reverb=0.44, decay=0.9, seed=211, peak=0.85)
         return mix
     if event_id == "logon":
         if e == "10":
-            dur = 1.65
+            dur = 1.35
             m = Mix(dur)
-            add_pad_chord(m, [48, 55, 62, 64], 0.0, dur, amp=0.065, attack=0.13, release=1.05, bright=0.48)
-            add_warm_notes(m, [72, 79], [0.0, 0.17], 1.35, amp=0.27, bright=0.6)
-            add_warm_notes(m, [84], [0.37], 0.95, amp=0.065, bright=0.5)
-            mix = finalize(m, reverb=0.29, decay=0.55, seed=310, peak=0.84)
+            add_pad_chord(m, [50, 57, 62, 66], 0.0, dur, amp=0.055, attack=0.08, release=0.9, bright=0.48)
+            # Быстрый восходящий аккорд D5 F#5 A5 D6 — «динь».
+            add_warm_notes(m, [74, 78, 81, 86], [0.0, 0.075, 0.15, 0.235], 1.05, amp=0.29, bright=0.68)
+            m.add(0.0, tick(0.03, amp=0.03, seed=310, low=2500, high=8000))
+            mix = finalize(m, reverb=0.27, decay=0.5, seed=310, peak=0.86)
         else:
-            dur = 1.85
+            dur = 1.5
             m = Mix(dur)
-            add_air(m, 0.0, 1.1, amp=0.028, seed=311, attack=0.1, release=0.38)
-            add_pad_chord(m, [62, 69, 74, 78], 0.0, dur, amp=0.065, attack=0.14, release=1.25, bright=0.58)
-            add_glass_notes(m, [76, 83, 88], [0.0, 0.13, 0.29], 1.35, amp=0.22, bright=1.04, shimmer=0.52)
-            add_sparkles(m, [0.22, 0.38], [98, 102], amp=0.03)
-            mix = finalize(m, reverb=0.39, decay=0.72, seed=311, peak=0.84)
+            add_air(m, 0.0, 1.0, amp=0.026, seed=311, attack=0.08, release=0.36)
+            add_pad_chord(m, [57, 62, 66, 69], 0.0, dur, amp=0.05, attack=0.12, release=1.0, bright=0.52)
+            add_glass_notes(m, [81, 86], [0.0, 0.14], 1.2, amp=0.23, bright=1.05, shimmer=0.55)
+            add_sparkles(m, [0.2, 0.34], [93, 98], amp=0.028)
+            mix = finalize(m, reverb=0.4, decay=0.74, seed=311, peak=0.84)
         return mix
     if event_id == "logoff":
         if e == "10":
-            dur = 1.65
+            dur = 1.3
             m = Mix(dur)
-            add_pad_chord(m, [48, 55, 62], 0.0, dur, amp=0.06, attack=0.12, release=1.05, bright=0.45)
-            add_warm_notes(m, [79, 76, 72], [0.0, 0.17, 0.35], 1.25, amp=0.26, bright=0.55)
-            mix = finalize(m, reverb=0.28, decay=0.52, seed=410, peak=0.82)
+            add_pad_chord(m, [50, 57, 62], 0.0, dur, amp=0.05, attack=0.1, release=0.9, bright=0.44)
+            add_warm_notes(m, [86, 81, 78, 74], [0.0, 0.09, 0.19, 0.31], 0.95, amp=0.27, bright=0.58)
+            mix = finalize(m, reverb=0.27, decay=0.5, seed=410, peak=0.83)
         else:
-            dur = 1.8
+            dur = 1.45
             m = Mix(dur)
-            add_air(m, 0.0, 1.2, amp=0.027, seed=411, attack=0.1, release=0.42)
-            add_pad_chord(m, [57, 62, 69], 0.0, dur, amp=0.062, attack=0.12, release=1.35, bright=0.52)
-            add_glass_notes(m, [86, 83, 78, 74], [0.0, 0.15, 0.32, 0.5], 1.2, amp=0.195, bright=0.98, shimmer=0.42)
-            mix = finalize(m, reverb=0.37, decay=0.7, seed=411, peak=0.82)
+            add_air(m, 0.0, 1.0, amp=0.026, seed=411, attack=0.08, release=0.4)
+            add_pad_chord(m, [54, 57, 62], 0.0, dur, amp=0.05, attack=0.1, release=1.05, bright=0.5)
+            add_glass_notes(m, [86, 81, 78], [0.0, 0.13, 0.28], 1.05, amp=0.195, bright=0.98, shimmer=0.42)
+            mix = finalize(m, reverb=0.38, decay=0.72, seed=411, peak=0.82)
         return mix
     if event_id == "unlock":
         if e == "10":
+            dur = 0.78
+            m = Mix(dur)
+            add_warm_notes(m, [74, 78, 81], [0.0, 0.07, 0.14], 0.62, amp=0.24, bright=0.68, soft=True)
+            m.add(0.0, tick(0.03, amp=0.035, seed=510, low=2200, high=7500))
+            mix = finalize(m, reverb=0.22, decay=0.4, seed=510, peak=0.82)
+        else:
             dur = 0.95
             m = Mix(dur)
-            m.add(0.0, tick(0.04, amp=0.045, seed=510, low=1800, high=6500))
-            add_warm_notes(m, [67, 72, 76], [0.0, 0.07, 0.145], 0.72, amp=0.24, bright=0.68)
-            add_pad_chord(m, [55, 60], 0.0, dur, amp=0.035, attack=0.08, release=0.55, bright=0.45)
-            mix = finalize(m, reverb=0.24, decay=0.4, seed=510, peak=0.82)
-        else:
-            dur = 1.05
-            m = Mix(dur)
-            add_air(m, 0.0, 0.7, amp=0.025, seed=511, attack=0.05, release=0.28)
-            add_glass_notes(m, [86, 90, 93], [0.0, 0.07, 0.15], 0.85, amp=0.22, bright=1.12, shimmer=0.62)
-            add_pad_chord(m, [62, 69], 0.0, dur, amp=0.042, attack=0.08, release=0.72, bright=0.55)
-            add_sparkles(m, [0.16, 0.27], [102, 105], amp=0.034)
-            mix = finalize(m, reverb=0.36, decay=0.56, seed=511, peak=0.83)
+            add_air(m, 0.0, 0.66, amp=0.024, seed=511, attack=0.05, release=0.28)
+            add_glass_notes(m, [81, 86], [0.0, 0.085], 0.78, amp=0.22, bright=1.1, shimmer=0.62)
+            add_pad_chord(m, [62, 69, 74], 0.0, dur, amp=0.036, attack=0.07, release=0.66, bright=0.5)
+            add_sparkles(m, [0.17, 0.28], [93, 98], amp=0.03)
+            mix = finalize(m, reverb=0.36, decay=0.58, seed=511, peak=0.83)
         return mix
     if event_id == "lock":
         if e == "10":
-            dur = 0.58
+            dur = 0.52
             m = Mix(dur)
-            m.add(0.0, tick(0.04, amp=0.04, seed=610, low=1000, high=4000))
-            add_warm_notes(m, [76, 72], [0.0, 0.085], 0.48, amp=0.22, bright=0.42, soft=True)
-            mix = finalize(m, reverb=0.16, decay=0.35, seed=610, peak=0.78, width=1.1)
+            m.add(0.0, tick(0.035, amp=0.035, seed=610, low=1200, high=4500))
+            add_warm_notes(m, [81, 74], [0.0, 0.08], 0.44, amp=0.22, bright=0.42, soft=True)
+            mix = finalize(m, reverb=0.16, decay=0.34, seed=610, peak=0.78, width=1.06)
         else:
-            dur = 0.68
+            dur = 0.62
             m = Mix(dur)
-            add_air(m, 0.0, 0.42, amp=0.02, seed=611, low=2200, high=9000, attack=0.04, release=0.18)
-            add_glass_notes(m, [83, 78], [0.0, 0.1], 0.56, amp=0.18, bright=0.84, shimmer=0.26)
-            add_pad_chord(m, [59, 66], 0.0, dur, amp=0.035, attack=0.06, release=0.46, bright=0.42)
-            mix = finalize(m, reverb=0.32, decay=0.5, seed=611, peak=0.78)
+            add_air(m, 0.0, 0.4, amp=0.02, seed=611, low=1800, high=8000, attack=0.04, release=0.18)
+            add_glass_notes(m, [74, 69], [0.0, 0.095], 0.5, amp=0.18, bright=0.8, shimmer=0.24)
+            add_pad_chord(m, [50, 57], 0.0, dur, amp=0.03, attack=0.06, release=0.44, bright=0.4)
+            mix = finalize(m, reverb=0.3, decay=0.48, seed=611, peak=0.78)
         return mix
     if event_id == "notification":
         if e == "10":
-            dur = 1.02
+            dur = 0.92
             m = Mix(dur)
-            m.add(0.0, warm_bell(midi(81), 0.96, amp=0.34, bright=0.58))
-            m.add(0.0, warm_bell(midi(69), 0.8, amp=0.07, bright=0.35, soft=True))
-            m.add(0.012, tick(0.035, amp=0.025, seed=710, low=1500, high=5000))
-            mix = finalize(m, reverb=0.28, decay=0.55, seed=710, peak=0.83)
+            # Классический «динь-дон»: яркая верхняя нота A6 и отклик F#6.
+            m.add(0.0, warm_bell(midi(93), 0.86, amp=0.33, bright=0.72))
+            m.add(0.0, glass(midi(93), 0.6, amp=0.08, bright=1.1, shimmer=0.3))
+            m.add(0.115, warm_bell(midi(90), 0.76, amp=0.24, bright=0.62))
+            m.add(0.115, glass(midi(90), 0.5, amp=0.05, bright=1.0, shimmer=0.3))
+            mix = finalize(m, reverb=0.26, decay=0.5, seed=710, peak=0.84)
         else:
-            dur = 1.22
+            dur = 1.05
             m = Mix(dur)
             add_air(m, 0.0, 0.7, amp=0.022, seed=711, attack=0.03, release=0.26)
-            add_glass_notes(m, [88, 93], [0.0, 0.115], 1.0, amp=0.255, bright=1.14, shimmer=0.62)
-            add_pad_chord(m, [69, 74, 81], 0.0, dur, amp=0.03, attack=0.08, release=0.8, bright=0.5)
-            add_sparkles(m, [0.17, 0.26], [100, 105], amp=0.03)
-            mix = finalize(m, reverb=0.41, decay=0.68, seed=711, peak=0.83)
+            add_glass_notes(m, [81, 86], [0.0, 0.105], 0.92, amp=0.25, bright=1.12, shimmer=0.62)
+            add_pad_chord(m, [62, 69, 74, 81], 0.0, dur, amp=0.028, attack=0.07, release=0.74, bright=0.5)
+            add_sparkles(m, [0.16, 0.26], [93, 98], amp=0.03)
+            mix = finalize(m, reverb=0.42, decay=0.7, seed=711, peak=0.83)
         return mix
     if event_id == "reminder":
         if e == "10":
-            dur = 1.55
+            dur = 1.32
             m = Mix(dur)
-            add_pad_chord(m, [60, 67, 72], 0.0, dur, amp=0.04, attack=0.1, release=1.05, bright=0.45)
-            starts = [0.0, 0.13, 0.27, 0.43]
-            for i, (note, start) in enumerate(zip([72, 76, 79, 84], starts)):
-                m.add(start, marimba(midi(note), 1.05, amp=0.24, pan=(-0.24, 0.2, -0.08, 0.25)[i], bright=0.78))
-            mix = finalize(m, reverb=0.28, decay=0.58, seed=810, peak=0.83)
+            add_pad_chord(m, [57, 64, 69], 0.0, dur, amp=0.035, attack=0.09, release=0.95, bright=0.44)
+            # Три мягких восходящих удара C6 D6 E6.
+            for i, (note, start) in enumerate(zip([84, 86, 88], [0.0, 0.13, 0.27])):
+                m.add(start, marimba(midi(note), 0.95, amp=0.25, pan=(-0.2, 0.18, 0.0)[i], bright=0.75))
+            mix = finalize(m, reverb=0.28, decay=0.56, seed=810, peak=0.83)
         else:
-            dur = 1.78
+            dur = 1.5
             m = Mix(dur)
-            add_air(m, 0.0, 1.0, amp=0.025, seed=811, attack=0.05, release=0.34)
-            add_pad_chord(m, [62, 69, 74, 81], 0.0, dur, amp=0.045, attack=0.12, release=1.2, bright=0.52)
-            add_glass_notes(m, [86, 93, 88, 95], [0.0, 0.12, 0.25, 0.39], 1.33, amp=0.195, bright=1.08, shimmer=0.58)
-            add_sparkles(m, [0.28, 0.45], [102, 107], amp=0.03)
-            mix = finalize(m, reverb=0.4, decay=0.72, seed=811, peak=0.82)
+            add_air(m, 0.0, 0.95, amp=0.024, seed=811, attack=0.05, release=0.34)
+            add_pad_chord(m, [62, 66, 69, 74], 0.0, dur, amp=0.04, attack=0.11, release=1.05, bright=0.52)
+            add_glass_notes(m, [86, 90, 93], [0.0, 0.12, 0.25], 1.15, amp=0.2, bright=1.06, shimmer=0.56)
+            add_sparkles(m, [0.3, 0.44], [98, 102], amp=0.028)
+            mix = finalize(m, reverb=0.42, decay=0.74, seed=811, peak=0.82)
         return mix
     if event_id == "mail":
         if e == "10":
-            dur = 1.15
+            dur = 1.05
             m = Mix(dur)
-            add_pad_chord(m, [57, 64, 69], 0.0, dur, amp=0.04, attack=0.08, release=0.72, bright=0.42)
-            add_warm_notes(m, [79, 76], [0.0, 0.17], 1.02, amp=0.29, bright=0.58)
-            mix = finalize(m, reverb=0.3, decay=0.56, seed=910, peak=0.83)
+            add_pad_chord(m, [53, 57, 60, 65], 0.0, dur, amp=0.034, attack=0.07, release=0.7, bright=0.42)
+            # Почтовая трель F5 A5 C6.
+            add_warm_notes(m, [77, 81, 84], [0.0, 0.085, 0.17], 0.9, amp=0.27, bright=0.62)
+            m.add(0.0, tick(0.03, amp=0.025, seed=910, low=2200, high=7000))
+            mix = finalize(m, reverb=0.28, decay=0.52, seed=910, peak=0.83)
         else:
-            dur = 1.3
+            dur = 1.2
             m = Mix(dur)
-            add_air(m, 0.0, 0.8, amp=0.024, seed=911, attack=0.04, release=0.28)
-            add_pad_chord(m, [59, 66, 71, 78], 0.0, dur, amp=0.042, attack=0.1, release=0.86, bright=0.52)
-            add_glass_notes(m, [83, 90], [0.0, 0.14], 1.08, amp=0.245, bright=1.1, shimmer=0.56)
-            mix = finalize(m, reverb=0.39, decay=0.68, seed=911, peak=0.82)
+            add_air(m, 0.0, 0.78, amp=0.023, seed=911, attack=0.04, release=0.28)
+            add_pad_chord(m, [60, 65, 69, 72], 0.0, dur, amp=0.036, attack=0.09, release=0.82, bright=0.52)
+            add_glass_notes(m, [84, 88, 91], [0.0, 0.095, 0.19], 0.98, amp=0.21, bright=1.08, shimmer=0.55)
+            mix = finalize(m, reverb=0.38, decay=0.66, seed=911, peak=0.82)
         return mix
     if event_id == "message":
         if e == "10":
-            dur = 0.72
+            dur = 0.62
             m = Mix(dur)
-            m.add(0.0, thump(170, 0.1, amp=0.13))
-            for i, (note, start) in enumerate(zip([81, 88], [0.0, 0.095])):
-                m.add(start, marimba(midi(note), 0.56, amp=0.25, pan=(-0.15, 0.18)[i], bright=0.7))
-            mix = finalize(m, reverb=0.24, decay=0.42, seed=1010, peak=0.82)
+            m.add(0.0, thump(180, 0.08, amp=0.1))
+            for i, (note, start) in enumerate(zip([86, 81], [0.0, 0.09])):
+                m.add(start, marimba(midi(note), 0.5, amp=0.25, pan=(-0.15, 0.18)[i], bright=0.72))
+            mix = finalize(m, reverb=0.22, decay=0.4, seed=1010, peak=0.82)
         else:
-            dur = 0.84
+            dur = 0.78
             m = Mix(dur)
-            m.add(0.0, thump(195, 0.09, amp=0.09))
+            m.add(0.0, thump(190, 0.08, amp=0.08))
             add_air(m, 0.0, 0.5, amp=0.02, seed=1011, attack=0.03, release=0.18)
-            add_glass_notes(m, [90, 97], [0.0, 0.075], 0.7, amp=0.2, bright=1.12, shimmer=0.5)
-            add_sparkles(m, [0.09], [104], amp=0.03)
+            add_glass_notes(m, [84, 88], [0.0, 0.07], 0.68, amp=0.21, bright=1.1, shimmer=0.5)
+            add_sparkles(m, [0.1], [96], amp=0.028)
             mix = finalize(m, reverb=0.34, decay=0.52, seed=1011, peak=0.81)
         return mix
     if event_id == "error":
         if e == "10":
-            dur = 0.98
+            dur = 1.0
             m = Mix(dur)
-            m.add(0.0, warm_bell(midi(45), 0.8, amp=0.065, bright=0.45, soft=True))
-            add_warm_notes(m, [69, 65], [0.0, 0.18], 0.80, amp=0.28, bright=0.74)
-            m.add(0.18, warm_bell(midi(53), 0.65, amp=0.06, bright=0.35, soft=True))
-            mix = finalize(m, reverb=0.19, decay=0.42, seed=1110, peak=0.82, width=1.08)
+            # Низкое «дун-дун»: A4 → F4, плотный колокол.
+            m.add(0.0, warm_bell(midi(69), 0.62, amp=0.34, bright=0.74))
+            m.add(0.0, warm_bell(midi(45), 0.62, amp=0.08, bright=0.4, soft=True))
+            m.add(0.2, warm_bell(midi(65), 0.66, amp=0.34, bright=0.72))
+            m.add(0.2, warm_bell(midi(41), 0.66, amp=0.09, bright=0.38, soft=True))
+            m.add(0.0, tick(0.035, amp=0.045, seed=1110, low=900, high=4500))
+            mix = finalize(m, reverb=0.18, decay=0.4, seed=1110, peak=0.85, width=1.06)
         else:
-            dur = 1.02
+            dur = 0.95
             m = Mix(dur)
-            add_pad_chord(m, [48, 51], 0.0, dur, amp=0.045, attack=0.05, release=0.74, bright=0.34)
-            add_glass_notes(m, [72, 68], [0.0, 0.16], 0.82, amp=0.22, bright=0.9, shimmer=0.28)
-            mix = finalize(m, reverb=0.33, decay=0.58, seed=1111, peak=0.81)
+            add_pad_chord(m, [42, 50], 0.0, dur, amp=0.04, attack=0.05, release=0.7, bright=0.32)
+            add_glass_notes(m, [66, 62], [0.0, 0.16], 0.78, amp=0.22, bright=0.86, shimmer=0.26)
+            mix = finalize(m, reverb=0.32, decay=0.56, seed=1111, peak=0.82)
         return mix
     if event_id == "warning":
         if e == "10":
+            dur = 0.92
+            m = Mix(dur)
+            add_pad_chord(m, [52, 59], 0.0, dur, amp=0.03, attack=0.06, release=0.68, bright=0.4)
+            add_warm_notes(m, [79, 79], [0.0, 0.17], 0.56, amp=0.28, bright=0.7)
+            mix = finalize(m, reverb=0.22, decay=0.46, seed=1210, peak=0.82)
+        else:
             dur = 1.02
             m = Mix(dur)
-            add_pad_chord(m, [52, 59], 0.0, dur, amp=0.035, attack=0.06, release=0.72, bright=0.42)
-            add_warm_notes(m, [76, 76], [0.0, 0.19], 0.58, amp=0.275, bright=0.66)
-            mix = finalize(m, reverb=0.23, decay=0.48, seed=1210, peak=0.82)
-        else:
-            dur = 1.14
-            m = Mix(dur)
-            add_air(m, 0.0, 0.7, amp=0.022, seed=1211, attack=0.04, release=0.25)
-            add_pad_chord(m, [59, 64, 71], 0.0, dur, amp=0.04, attack=0.07, release=0.8, bright=0.48)
-            add_glass_notes(m, [83, 88], [0.0, 0.17], 0.76, amp=0.225, bright=1.05, shimmer=0.48)
-            mix = finalize(m, reverb=0.35, decay=0.6, seed=1211, peak=0.81)
+            add_air(m, 0.0, 0.66, amp=0.022, seed=1211, attack=0.04, release=0.24)
+            add_pad_chord(m, [59, 64, 69], 0.0, dur, amp=0.036, attack=0.07, release=0.76, bright=0.48)
+            add_glass_notes(m, [81, 85], [0.0, 0.155], 0.74, amp=0.225, bright=1.04, shimmer=0.48)
+            mix = finalize(m, reverb=0.35, decay=0.58, seed=1211, peak=0.81)
         return mix
     if event_id == "question":
         if e == "10":
-            dur = 0.82
+            dur = 0.86
             m = Mix(dur)
-            add_warm_notes(m, [69, 73], [0.0, 0.14], 0.66, amp=0.25, bright=0.52, soft=True)
-            add_pad_chord(m, [57, 64], 0.0, dur, amp=0.033, attack=0.07, release=0.55, bright=0.4)
-            mix = finalize(m, reverb=0.25, decay=0.48, seed=1310, peak=0.79)
+            # Вопросительное восходящее C5 E5 G5.
+            add_warm_notes(m, [72, 76, 79], [0.0, 0.1, 0.2], 0.68, amp=0.25, bright=0.6, soft=True)
+            add_pad_chord(m, [48, 55, 60], 0.0, dur, amp=0.03, attack=0.07, release=0.58, bright=0.4)
+            mix = finalize(m, reverb=0.25, decay=0.48, seed=1310, peak=0.8)
         else:
-            dur = 0.94
+            dur = 0.9
             m = Mix(dur)
-            add_air(m, 0.0, 0.56, amp=0.021, seed=1311, attack=0.04, release=0.22)
-            add_glass_notes(m, [76, 83], [0.0, 0.125], 0.78, amp=0.22, bright=1.02, shimmer=0.45)
-            add_pad_chord(m, [64, 69], 0.0, dur, amp=0.035, attack=0.08, release=0.62, bright=0.45)
-            mix = finalize(m, reverb=0.36, decay=0.6, seed=1311, peak=0.79)
+            add_air(m, 0.0, 0.55, amp=0.02, seed=1311, attack=0.04, release=0.22)
+            add_glass_notes(m, [74, 81], [0.0, 0.12], 0.76, amp=0.22, bright=1.02, shimmer=0.45)
+            add_pad_chord(m, [62, 66, 69], 0.0, dur, amp=0.032, attack=0.08, release=0.6, bright=0.46)
+            mix = finalize(m, reverb=0.36, decay=0.6, seed=1311, peak=0.8)
         return mix
     if event_id == "battery-low":
         if e == "10":
-            dur = 1.15
+            dur = 1.05
             m = Mix(dur)
-            add_pad_chord(m, [40, 47], 0.0, dur, amp=0.05, attack=0.1, release=0.85, bright=0.32)
-            add_warm_notes(m, [64, 64], [0.0, 0.23], 0.7, amp=0.25, bright=0.5, soft=True)
-            mix = finalize(m, reverb=0.22, decay=0.48, seed=1410, peak=0.79)
+            add_pad_chord(m, [40, 47], 0.0, dur, amp=0.045, attack=0.09, release=0.8, bright=0.32)
+            # Две нисходящие «капли» E5 → C5.
+            add_warm_notes(m, [76, 72], [0.0, 0.21], 0.66, amp=0.27, bright=0.55, soft=True)
+            mix = finalize(m, reverb=0.22, decay=0.46, seed=1410, peak=0.8)
         else:
-            dur = 1.26
+            dur = 1.12
             m = Mix(dur)
-            add_air(m, 0.0, 0.8, amp=0.02, seed=1411, low=1200, high=7500, attack=0.06, release=0.3)
-            add_pad_chord(m, [48, 55], 0.0, dur, amp=0.045, attack=0.1, release=0.9, bright=0.38)
-            add_glass_notes(m, [72, 67], [0.0, 0.2], 0.8, amp=0.2, bright=0.75, shimmer=0.32)
+            add_air(m, 0.0, 0.76, amp=0.02, seed=1411, low=1200, high=7000, attack=0.06, release=0.3)
+            add_pad_chord(m, [48, 55], 0.0, dur, amp=0.04, attack=0.09, release=0.86, bright=0.36)
+            add_glass_notes(m, [76, 72], [0.0, 0.19], 0.76, amp=0.2, bright=0.78, shimmer=0.3)
             mix = finalize(m, reverb=0.32, decay=0.56, seed=1411, peak=0.78)
         return mix
     if event_id == "battery-critical":
         if e == "10":
-            dur = 1.46
+            dur = 1.3
             m = Mix(dur)
-            add_pad_chord(m, [40, 47, 52], 0.0, dur, amp=0.05, attack=0.08, release=1.05, bright=0.34)
-            add_warm_notes(m, [60, 67, 60], [0.0, 0.18, 0.38], 0.58, amp=0.27, bright=0.68)
-            mix = finalize(m, reverb=0.24, decay=0.5, seed=1510, peak=0.82)
+            add_pad_chord(m, [40, 47, 52], 0.0, dur, amp=0.04, attack=0.06, release=0.95, bright=0.32)
+            # Настойчивые короткие «бип-бип-бип».
+            for start in (0.0, 0.17, 0.34, 0.51):
+                m.add(start, marimba(midi(81), 0.22, amp=0.26, pan=0.0, bright=0.9))
+                m.add(start, warm_bell(midi(69), 0.22, amp=0.08, bright=0.5, soft=True))
+            mix = finalize(m, reverb=0.2, decay=0.44, seed=1510, peak=0.84, width=1.06)
         else:
-            dur = 1.55
+            dur = 1.42
             m = Mix(dur)
-            add_air(m, 0.0, 1.0, amp=0.022, seed=1511, low=1000, high=8000, attack=0.05, release=0.32)
-            add_pad_chord(m, [50, 57, 62], 0.0, dur, amp=0.046, attack=0.09, release=1.1, bright=0.42)
-            add_glass_notes(m, [74, 69, 74], [0.0, 0.17, 0.36], 0.74, amp=0.215, bright=0.98, shimmer=0.4)
-            m.add(0.0, thump(105, 0.14, amp=0.1))
-            m.add(0.36, thump(105, 0.14, amp=0.08))
-            mix = finalize(m, reverb=0.34, decay=0.6, seed=1511, peak=0.82)
+            add_air(m, 0.0, 0.95, amp=0.02, seed=1511, low=1000, high=7500, attack=0.05, release=0.3)
+            add_pad_chord(m, [50, 57, 62], 0.0, dur, amp=0.04, attack=0.08, release=1.0, bright=0.4)
+            for start in (0.0, 0.19, 0.38):
+                m.add(start, glass(midi(83), 0.42, amp=0.22, pan=0.0, bright=0.95, shimmer=0.2))
+            m.add(0.0, thump(105, 0.14, amp=0.09))
+            mix = finalize(m, reverb=0.32, decay=0.58, seed=1511, peak=0.82)
         return mix
     if event_id == "power-connect":
         if e == "10":
-            dur = 1.12
+            dur = 1.02
             m = Mix(dur)
-            m.add(0.0, tick(0.045, amp=0.07, seed=1610, low=900, high=5000))
-            add_pad_chord(m, [43, 50, 59], 0.0, dur, amp=0.055, attack=0.09, release=0.86, bright=0.42)
-            add_warm_notes(m, [67, 74, 79], [0.0, 0.105, 0.225], 0.98, amp=0.255, bright=0.65)
-            mix = finalize(m, reverb=0.28, decay=0.52, seed=1610, peak=0.83)
+            m.add(0.0, tick(0.04, amp=0.06, seed=1610, low=1000, high=5500))
+            add_pad_chord(m, [50, 57, 62], 0.0, dur, amp=0.045, attack=0.08, release=0.8, bright=0.42)
+            add_warm_notes(m, [74, 78, 81], [0.0, 0.09, 0.19], 0.86, amp=0.27, bright=0.66)
+            mix = finalize(m, reverb=0.26, decay=0.5, seed=1610, peak=0.83)
         else:
-            dur = 1.32
+            dur = 1.16
             m = Mix(dur)
-            m.add(0.0, tick(0.04, amp=0.045, seed=1611, low=1800, high=7000))
-            add_air(m, 0.0, 0.9, amp=0.025, seed=1611, attack=0.05, release=0.32)
-            add_pad_chord(m, [50, 57, 62, 69], 0.0, dur, amp=0.048, attack=0.1, release=1.0, bright=0.5)
-            add_glass_notes(m, [74, 81, 86, 90], [0.0, 0.09, 0.185, 0.295], 0.98, amp=0.21, bright=1.08, shimmer=0.55)
-            add_sparkles(m, [0.32, 0.46], [98, 105], amp=0.028)
-            mix = finalize(m, reverb=0.37, decay=0.64, seed=1611, peak=0.82)
+            m.add(0.0, tick(0.035, amp=0.04, seed=1611, low=2000, high=7500))
+            add_air(m, 0.0, 0.85, amp=0.024, seed=1611, attack=0.05, release=0.3)
+            add_pad_chord(m, [50, 57, 62, 69], 0.0, dur, amp=0.042, attack=0.09, release=0.92, bright=0.5)
+            add_glass_notes(m, [76, 81, 86], [0.0, 0.085, 0.18], 0.92, amp=0.22, bright=1.08, shimmer=0.56)
+            add_sparkles(m, [0.3, 0.42], [98, 102], amp=0.026)
+            mix = finalize(m, reverb=0.38, decay=0.64, seed=1611, peak=0.82)
         return mix
     if event_id == "device-connect":
         if e == "10":
-            dur = 0.74
+            dur = 0.68
             m = Mix(dur)
-            m.add(0.0, thump(175, 0.09, amp=0.12))
-            add_warm_notes(m, [72, 79], [0.0, 0.085], 0.62, amp=0.26, bright=0.66)
-            m.add(0.0, tick(0.035, amp=0.035, seed=1710, low=2000, high=7000))
-            mix = finalize(m, reverb=0.24, decay=0.42, seed=1710, peak=0.82)
+            m.add(0.0, thump(170, 0.08, amp=0.1))
+            # Классический «дзинь»: A6 с тёплым откликом E6.
+            m.add(0.0, warm_bell(midi(93), 0.62, amp=0.3, bright=0.74))
+            m.add(0.0, glass(midi(93), 0.5, amp=0.08, bright=1.1, shimmer=0.3))
+            m.add(0.07, warm_bell(midi(88), 0.56, amp=0.2, bright=0.62))
+            mix = finalize(m, reverb=0.24, decay=0.42, seed=1710, peak=0.83)
         else:
-            dur = 0.86
+            dur = 0.8
             m = Mix(dur)
-            m.add(0.0, thump(190, 0.08, amp=0.09))
-            add_air(m, 0.0, 0.55, amp=0.023, seed=1711, attack=0.03, release=0.2)
-            add_glass_notes(m, [76, 83, 86], [0.0, 0.07, 0.145], 0.7, amp=0.205, bright=1.08, shimmer=0.5)
-            add_sparkles(m, [0.15], [102], amp=0.028)
+            m.add(0.0, thump(185, 0.07, amp=0.08))
+            add_air(m, 0.0, 0.52, amp=0.022, seed=1711, attack=0.03, release=0.2)
+            add_glass_notes(m, [76, 81, 86], [0.0, 0.07, 0.14], 0.66, amp=0.205, bright=1.08, shimmer=0.52)
+            add_sparkles(m, [0.16], [98], amp=0.026)
             mix = finalize(m, reverb=0.34, decay=0.54, seed=1711, peak=0.82)
         return mix
     if event_id == "device-disconnect":
         if e == "10":
-            dur = 0.72
+            dur = 0.64
             m = Mix(dur)
-            m.add(0.0, thump(145, 0.09, amp=0.09, end_ratio=0.62))
-            add_warm_notes(m, [79, 72], [0.0, 0.1], 0.58, amp=0.25, bright=0.56)
+            m.add(0.0, thump(140, 0.08, amp=0.085, end_ratio=0.62))
+            add_warm_notes(m, [86, 81], [0.0, 0.1], 0.54, amp=0.25, bright=0.56)
             mix = finalize(m, reverb=0.22, decay=0.42, seed=1810, peak=0.8)
         else:
-            dur = 0.84
+            dur = 0.76
             m = Mix(dur)
-            m.add(0.0, thump(160, 0.08, amp=0.075, end_ratio=0.6))
-            add_air(m, 0.0, 0.5, amp=0.02, seed=1811, attack=0.03, release=0.18)
-            add_glass_notes(m, [83, 76], [0.0, 0.1], 0.66, amp=0.19, bright=0.94, shimmer=0.36)
+            m.add(0.0, thump(155, 0.07, amp=0.07, end_ratio=0.6))
+            add_air(m, 0.0, 0.46, amp=0.02, seed=1811, attack=0.03, release=0.18)
+            add_glass_notes(m, [81, 76], [0.0, 0.095], 0.62, amp=0.19, bright=0.94, shimmer=0.36)
             mix = finalize(m, reverb=0.32, decay=0.54, seed=1811, peak=0.8)
         return mix
     if event_id == "print-complete":
         if e == "10":
-            dur = 1.12
+            dur = 1.0
             m = Mix(dur)
-            m.add(0.0, tick(0.05, amp=0.07, seed=1910, low=900, high=4200))
-            m.add(0.085, tick(0.04, amp=0.04, seed=1911, low=1200, high=4500))
-            add_pad_chord(m, [52, 57, 64], 0.0, dur, amp=0.035, attack=0.1, release=0.82, bright=0.4)
-            add_warm_notes(m, [76, 81], [0.09, 0.22], 0.86, amp=0.245, bright=0.58)
+            m.add(0.0, tick(0.045, amp=0.06, seed=1910, low=1000, high=4500))
+            add_pad_chord(m, [55, 60, 64], 0.0, dur, amp=0.03, attack=0.09, release=0.78, bright=0.4)
+            # Одиночный яркий «динь» A5 + мягкий октавный отзвук A4.
+            m.add(0.06, warm_bell(midi(81), 0.86, amp=0.3, bright=0.66))
+            m.add(0.06, warm_bell(midi(69), 0.8, amp=0.08, bright=0.4, soft=True))
             mix = finalize(m, reverb=0.27, decay=0.5, seed=1910, peak=0.82)
         else:
-            dur = 1.27
+            dur = 1.1
             m = Mix(dur)
-            m.add(0.0, tick(0.045, amp=0.045, seed=1911, low=1600, high=6000))
-            add_air(m, 0.04, 0.85, amp=0.023, seed=1912, attack=0.05, release=0.3)
-            add_pad_chord(m, [57, 64, 69, 76], 0.0, dur, amp=0.042, attack=0.12, release=0.98, bright=0.46)
-            add_glass_notes(m, [81, 88], [0.08, 0.2], 0.96, amp=0.21, bright=1.05, shimmer=0.52)
-            add_sparkles(m, [0.28, 0.4], [100, 105], amp=0.026)
+            m.add(0.0, tick(0.04, amp=0.04, seed=1912, low=1800, high=6500))
+            add_air(m, 0.04, 0.8, amp=0.022, seed=1913, attack=0.05, release=0.3)
+            add_pad_chord(m, [57, 64, 69, 76], 0.0, dur, amp=0.036, attack=0.11, release=0.9, bright=0.46)
+            add_glass_notes(m, [81, 88], [0.07, 0.19], 0.9, amp=0.21, bright=1.05, shimmer=0.52)
+            add_sparkles(m, [0.26, 0.38], [100, 105], amp=0.024)
             mix = finalize(m, reverb=0.37, decay=0.64, seed=1911, peak=0.81)
         return mix
     if event_id == "new-hardware":
         if e == "10":
-            dur = 1.62
+            dur = 1.42
             m = Mix(dur)
-            add_pad_chord(m, [48, 55, 60, 64], 0.0, dur, amp=0.045, attack=0.12, release=1.2, bright=0.42)
-            add_warm_notes(m, [72, 76, 79, 84], [0.0, 0.1, 0.21, 0.33], 1.22, amp=0.255, bright=0.62)
-            add_sparkles(m, [0.42, 0.55, 0.68], [96, 100, 103], amp=0.035)
-            mix = finalize(m, reverb=0.32, decay=0.62, seed=2010, peak=0.84)
+            add_pad_chord(m, [50, 57, 62, 66], 0.0, dur, amp=0.04, attack=0.1, release=1.1, bright=0.42)
+            # Короткое арпеджио D5 E5 F#5 A5.
+            add_warm_notes(m, [74, 76, 78, 81], [0.0, 0.085, 0.17, 0.265], 1.05, amp=0.27, bright=0.64)
+            add_sparkles(m, [0.36, 0.48, 0.6], [96, 100, 103], amp=0.032)
+            mix = finalize(m, reverb=0.3, decay=0.6, seed=2010, peak=0.84)
         else:
-            dur = 1.82
+            dur = 1.6
             m = Mix(dur)
-            add_air(m, 0.0, 1.25, amp=0.026, seed=2011, attack=0.06, release=0.45)
-            add_pad_chord(m, [50, 57, 62, 66, 69], 0.0, dur, amp=0.052, attack=0.14, release=1.34, bright=0.52)
-            add_glass_notes(m, [74, 81, 86, 90, 93], [0.0, 0.085, 0.18, 0.285, 0.41], 1.36, amp=0.2, bright=1.08, shimmer=0.55)
-            add_sparkles(m, [0.5, 0.66, 0.82, 0.98], [100, 105, 102, 107], amp=0.03)
-            mix = finalize(m, reverb=0.41, decay=0.74, seed=2011, peak=0.83)
+            add_air(m, 0.0, 1.15, amp=0.025, seed=2011, attack=0.06, release=0.42)
+            add_pad_chord(m, [50, 57, 62, 66, 69], 0.0, dur, amp=0.045, attack=0.13, release=1.25, bright=0.52)
+            add_glass_notes(m, [74, 78, 81, 86, 90], [0.0, 0.08, 0.17, 0.27, 0.38], 1.25, amp=0.2, bright=1.08, shimmer=0.56)
+            add_sparkles(m, [0.48, 0.62, 0.78, 0.92], [98, 102, 105, 98], amp=0.03)
+            mix = finalize(m, reverb=0.42, decay=0.76, seed=2011, peak=0.83)
         return mix
     raise KeyError(event_id)
 
 
 EVENTS = [
-    ("startup", "Запуск Winly", "Приветственная тема входа в систему", "power"),
-    ("shutdown", "Завершение работы", "Мягкое прощание при выключении", "power"),
-    ("logon", "Вход в систему", "Короткий сигнал успешного входа", "account"),
-    ("logoff", "Выход из системы", "Сигнал завершения сеанса", "account"),
+    ("startup", "Запуск Winly", "Приветственная тема входа: тёплое D-dur Win10 или воздушное арпеджио Win11", "power"),
+    ("shutdown", "Завершение работы", "Мягкое нисходящее прощание при выключении", "power"),
+    ("logon", "Вход в систему", "Короткий восходящий аккорд-«динь» успешного входа", "account"),
+    ("logoff", "Выход из системы", "Нисходящий сигнал завершения сеанса", "account"),
     ("unlock", "Разблокировка", "Лёгкий подъём после экрана блокировки", "account"),
-    ("lock", "Блокировка", "Сдержанный сигнал постановки на замок", "account"),
-    ("notification", "Уведомление", "Основной сигнал баннера и центра уведомлений", "notification"),
+    ("lock", "Блокировка", "Сдержанный нисходящий сигнал постановки на замок", "account"),
+    ("notification", "Уведомление", "Основной сигнал баннера: «динь-дон» Win10 или «блинг» Win11", "notification"),
     ("reminder", "Напоминание", "Тёплая восходящая фраза для календаря и будильника", "notification"),
-    ("mail", "Новая почта", "Двухнотный сигнал почтового клиента", "notification"),
-    ("message", "Сообщение", "Быстрый отклик для чатов", "notification"),
-    ("error", "Ошибка", "Заметный, но не резкий сигнал ошибки", "alert"),
+    ("mail", "Новая почта", "Быстрая почтовая трель из трёх нот", "notification"),
+    ("message", "Сообщение", "Быстрый двухнотный отклик для чатов", "notification"),
+    ("error", "Ошибка", "Заметное низкое «дун-дун», но не резкое", "alert"),
     ("warning", "Предупреждение", "Двойное мягкое предупреждение", "alert"),
     ("question", "Вопрос", "Вопросительная восходящая интонация", "alert"),
-    ("battery-low", "Низкий заряд", "Спокойное напоминание подключить питание", "device"),
-    ("battery-critical", "Критический заряд", "Настойчивый тройной сигнал батареи", "device"),
+    ("battery-low", "Низкий заряд", "Спокойное нисходящее напоминание подключить питание", "device"),
+    ("battery-critical", "Критический заряд", "Настойчивые короткие сигналы батареи", "device"),
     ("power-connect", "Питание подключено", "Восходящий отклик на зарядное устройство", "device"),
-    ("device-connect", "Устройство подключено", "Двухнотный отклик USB или Bluetooth", "device"),
+    ("device-connect", "Устройство подключено", "Классический «дзинь» USB или Bluetooth", "device"),
     ("device-disconnect", "Устройство отключено", "Нисходящий сигнал извлечения устройства", "device"),
-    ("print-complete", "Печать завершена", "Тихий щелчок и подтверждающий аккорд", "device"),
-    ("new-hardware", "Новое оборудование", "Волшебное арпеджио обнаружения устройства", "device"),
+    ("print-complete", "Печать завершена", "Тихий щелчок и подтверждающий «динь»", "device"),
+    ("new-hardware", "Новое оборудование", "Короткое арпеджио обнаружения устройства", "device"),
 ]
 
 

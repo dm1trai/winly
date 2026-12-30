@@ -1,0 +1,6 @@
+#!/bin/sh
+# Askpass-помощник для sudo -A: показывает собственное окно ввода пароля Winly.
+export WEBKIT_DISABLE_DMABUF_RENDERER=1
+export WEBKIT_DISABLE_COMPOSITING_MODE=1
+export WINLY_ASKPASS_PROMPT="${*:-Введите пароль для выполнения операции}"
+exec /usr/bin/winly-hub --mode askpass

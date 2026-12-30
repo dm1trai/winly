@@ -5,7 +5,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 TAG="${TAG_NAME:?TAG_NAME is required}"
 RELEASE="$ROOT/dist/release"
-ISO="$ROOT/dist/Winly-13.8-amd64.iso"
+ISO_NAME="Winly-13.8-amd64.iso"
+ISO="$ROOT/dist/$ISO_NAME"
+ARCHIVE_NAME="$ISO_NAME.tar.gz"
 rm -rf "$RELEASE"
 mkdir -p "$RELEASE"
 
@@ -13,15 +15,15 @@ if [ ! -f "$ISO" ]; then
     echo "ISO not found: $ISO" >&2
     exit 1
 fi
-if ! command -v zstd >/dev/null 2>&1; then
-    sudo apt-get update && sudo apt-get install -y zstd
-fi
 
-echo ">>> Compressing ISO with zstd"
-zstd -T0 -12 -q -f "$ISO" -o "$RELEASE/Winly-13.8-amd64.iso.zst"
-echo ">>> Splitting compressed ISO into parts < 2 GiB"
-(cd "$RELEASE" && split -b 1800M --numeric-suffixes=1 --suffix-length=2 "Winly-13.8-amd64.iso.zst" "Winly-13.8-amd64.iso.zst.part-")
-rm -f "$RELEASE/Winly-13.8-amd64.iso.zst"
+echo ">>> Compressing ISO as tar.gz (tgz), gzip -9"
+# ISO уже содержит squashfs, поэтому важнее совместимость: обычный .tar.gz
+# распаковывается везде (tar -xzf / 7-Zip) и не требует zstd.
+tar -C "$ROOT/dist" -I 'gzip -9' -cf - "$ISO_NAME" | split -b 1800M --numeric-suffixes=1 --suffix-length=2 - "$RELEASE/$ARCHIVE_NAME.part-"
+if ! ls "$RELEASE/$ARCHIVE_NAME.part-"* >/dev/null 2>&1; then
+    echo "ERROR: tar.gz archive was not created" >&2
+    exit 1
+fi
 cp "$ROOT/dist/debs/"*.deb "$RELEASE/"
 cp "$ROOT/catalog/apps.json" "$RELEASE/Winly-apps-catalog.json" 2>/dev/null || true
 cp "$ROOT/catalog/components.json" "$RELEASE/Winly-components.json" 2>/dev/null || true

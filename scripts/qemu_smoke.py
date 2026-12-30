@@ -159,6 +159,7 @@ def main() -> int:
             "export TERM=linux; echo '===WINLY-SMOKE==='; "
             "echo SDDM=$(systemctl is-active sddm 2>&1); "
             "echo SHELL_PROCS=$(pgrep -f '/opt/winly-shell/electron' 2>/dev/null | wc -l); "
+            "echo INSTALLER_PROCS=$(pgrep -f 'winly-hub --mode installer' 2>/dev/null | wc -l); "
             "echo SESSION=$(pgrep -fa 'winly-session' | head -n 1 | cut -c1-140); "
             "echo USER=$(id -un winly 2>&1); "
             "echo HUB=$(which winly-hub); "
@@ -230,6 +231,7 @@ def main() -> int:
                     checks_text = block
                     sddm_ok = "SDDM=active" in block
                     procs = 0
+                    installer_procs = 0
                     for line in block.splitlines():
                         stripped = line.strip()
                         if stripped.startswith("SHELL_PROCS="):
@@ -237,14 +239,21 @@ def main() -> int:
                                 procs = int(stripped.split("=", 1)[1].strip())
                             except ValueError:
                                 procs = 0
+                        if stripped.startswith("INSTALLER_PROCS="):
+                            try:
+                                installer_procs = int(stripped.split("=", 1)[1].strip())
+                            except ValueError:
+                                installer_procs = 0
                     hub_ok_attempt = "HUB=/usr/bin/winly-hub" in block
-                    if sddm_ok and procs >= 1 and hub_ok_attempt:
+                    # Live-режим Winly 1.0 загружается сразу в полноэкранный установщик
+                    # (без оболочки рабочего стола), поэтому ждём процесс установщика.
+                    if sddm_ok and installer_procs >= 1 and hub_ok_attempt:
                         ok = True
                         checks_done = True
                         print(f">>> [{mode}] smoke checks passed on attempt {attempts}", flush=True)
                         break
                     print(
-                        f">>> [{mode}] attempt {attempts}: sddm={sddm_ok} shell_procs={procs} hub={hub_ok_attempt}",
+                        f">>> [{mode}] attempt {attempts}: sddm={sddm_ok} installer_procs={installer_procs} shell_procs={procs} hub={hub_ok_attempt}",
                         flush=True,
                     )
                     if attempts < 8 and now - stage_at < 40:

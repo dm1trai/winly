@@ -1,13 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="264" height="264" viewBox="0 0 264 264">
   <defs>
     <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#1b6ef3"/>
+      <stop offset="0" stop-color="#5BE7E0"/><stop offset=".52" stop-color="#1E8BFF"/><stop offset="1" stop-color="#1741C9"/>
     </linearGradient>
-    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="white" stop-opacity=".85"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <rect x="12" y="16" width="240" height="240" rx="20" fill="#000" opacity=".16"/>
-  <rect x="8" y="8" width="248" height="248" rx="20" fill="url(#tile)"/>
-  <g transform="translate(16 16) scale(0.92)"><circle cx="132" cy="132" r="86" fill="none" stroke="white" stroke-width="14"/><ellipse cx="132" cy="132" rx="38" ry="86" fill="none" stroke="white" stroke-width="12"/><path d="M48 132h168M61 94h142M61 170h142" stroke="white" stroke-width="12" fill="none"/></g>
+  <rect x="10" y="16" width="244" height="244" rx="14" fill="#000" opacity=".22"/>
+  <rect x="10" y="10" width="244" height="244" rx="14" fill="url(#tile)"/><rect x="10" y="10" width="244" height="70" rx="14" fill="#FFFFFF" opacity=".14"/><rect x="10.5" y="10.5" width="243" height="243" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity=".24" stroke-width="2"/>
+  <g transform="translate(16 16) scale(0.88)">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4BE8D2"/><stop offset=".5" stop-color="#1B9CFF"/><stop offset="1" stop-color="#1B45D8"/></linearGradient>
+      </defs>
+      <circle cx="132" cy="132" r="96" fill="#0B2A6B" opacity=".22" transform="translate(0 8)"/>
+      <circle cx="132" cy="132" r="94" fill="url(#g1)"/>
+      <path d="M42 110c24-44 78-66 128-46 34 14 52 44 48 78-10-30-40-50-78-52-44-3-76 12-98 20Z" fill="#FFFFFF" opacity=".92"/>
+      <path d="M220 152c-26 42-82 62-130 40-34-16-50-46-44-80 10 30 40 50 78 52 44 3 74-10 96-12Z" fill="#B9F4FF" opacity=".72"/>
+      <circle cx="176" cy="96" r="12" fill="#FFFFFF" opacity=".8"/>
+      <path d="M84 172c26 16 62 18 92 2" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" fill="none" opacity=".5"/>
+    </g>
 </svg>

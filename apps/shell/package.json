@@ -1,6 +1,6 @@
 {
   "name": "@winly/shell",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Winly desktop shell: taskbar, Start, search, flyouts and desktop",
   "main": "electron/main.cjs",

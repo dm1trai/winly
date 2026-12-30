@@ -2,18 +2,18 @@
   {
     "id": "startup",
     "name": "Запуск Winly",
-    "description": "Приветственная тема входа в систему",
+    "description": "Приветственная тема входа: тёплое D-dur Win10 или воздушное арпеджио Win11",
     "category": "power",
     "variants": {
       "10": {
         "file": "startup-10.wav",
-        "duration": 3.4,
+        "duration": 3.1,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "startup-11.wav",
-        "duration": 3.85,
+        "duration": 3.4,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -22,18 +22,18 @@
   {
     "id": "shutdown",
     "name": "Завершение работы",
-    "description": "Мягкое прощание при выключении",
+    "description": "Мягкое нисходящее прощание при выключении",
     "category": "power",
     "variants": {
       "10": {
         "file": "shutdown-10.wav",
-        "duration": 2.7,
+        "duration": 2.5,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "shutdown-11.wav",
-        "duration": 2.9,
+        "duration": 2.7,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -42,18 +42,18 @@
   {
     "id": "logon",
     "name": "Вход в систему",
-    "description": "Короткий сигнал успешного входа",
+    "description": "Короткий восходящий аккорд-«динь» успешного входа",
     "category": "account",
     "variants": {
       "10": {
         "file": "logon-10.wav",
-        "duration": 1.65,
+        "duration": 1.35,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "logon-11.wav",
-        "duration": 1.85,
+        "duration": 1.5,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -62,18 +62,18 @@
   {
     "id": "logoff",
     "name": "Выход из системы",
-    "description": "Сигнал завершения сеанса",
+    "description": "Нисходящий сигнал завершения сеанса",
     "category": "account",
     "variants": {
       "10": {
         "file": "logoff-10.wav",
-        "duration": 1.65,
+        "duration": 1.3,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "logoff-11.wav",
-        "duration": 1.8,
+        "duration": 1.45,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -87,13 +87,13 @@
     "variants": {
       "10": {
         "file": "unlock-10.wav",
-        "duration": 0.95,
+        "duration": 0.78,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "unlock-11.wav",
-        "duration": 1.05,
+        "duration": 0.95,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -102,18 +102,18 @@
   {
     "id": "lock",
     "name": "Блокировка",
-    "description": "Сдержанный сигнал постановки на замок",
+    "description": "Сдержанный нисходящий сигнал постановки на замок",
     "category": "account",
     "variants": {
       "10": {
         "file": "lock-10.wav",
-        "duration": 0.58,
+        "duration": 0.52,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "lock-11.wav",
-        "duration": 0.68,
+        "duration": 0.62,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -122,18 +122,18 @@
   {
     "id": "notification",
     "name": "Уведомление",
-    "description": "Основной сигнал баннера и центра уведомлений",
+    "description": "Основной сигнал баннера: «динь-дон» Win10 или «блинг» Win11",
     "category": "notification",
     "variants": {
       "10": {
         "file": "notification-10.wav",
-        "duration": 1.02,
+        "duration": 0.92,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "notification-11.wav",
-        "duration": 1.22,
+        "duration": 1.05,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -147,13 +147,13 @@
     "variants": {
       "10": {
         "file": "reminder-10.wav",
-        "duration": 1.55,
+        "duration": 1.32,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "reminder-11.wav",
-        "duration": 1.78,
+        "duration": 1.5,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -162,18 +162,18 @@
   {
     "id": "mail",
     "name": "Новая почта",
-    "description": "Двухнотный сигнал почтового клиента",
+    "description": "Быстрая почтовая трель из трёх нот",
     "category": "notification",
     "variants": {
       "10": {
         "file": "mail-10.wav",
-        "duration": 1.15,
+        "duration": 1.05,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "mail-11.wav",
-        "duration": 1.3,
+        "duration": 1.2,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -182,18 +182,18 @@
   {
     "id": "message",
     "name": "Сообщение",
-    "description": "Быстрый отклик для чатов",
+    "description": "Быстрый двухнотный отклик для чатов",
     "category": "notification",
     "variants": {
       "10": {
         "file": "message-10.wav",
-        "duration": 0.72,
+        "duration": 0.62,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "message-11.wav",
-        "duration": 0.84,
+        "duration": 0.78,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -202,18 +202,18 @@
   {
     "id": "error",
     "name": "Ошибка",
-    "description": "Заметный, но не резкий сигнал ошибки",
+    "description": "Заметное низкое «дун-дун», но не резкое",
     "category": "alert",
     "variants": {
       "10": {
         "file": "error-10.wav",
-        "duration": 0.98,
+        "duration": 1.0,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "error-11.wav",
-        "duration": 1.02,
+        "duration": 0.95,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -227,13 +227,13 @@
     "variants": {
       "10": {
         "file": "warning-10.wav",
-        "duration": 1.02,
+        "duration": 0.92,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "warning-11.wav",
-        "duration": 1.14,
+        "duration": 1.02,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -247,13 +247,13 @@
     "variants": {
       "10": {
         "file": "question-10.wav",
-        "duration": 0.82,
+        "duration": 0.86,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "question-11.wav",
-        "duration": 0.94,
+        "duration": 0.9,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -262,18 +262,18 @@
   {
     "id": "battery-low",
     "name": "Низкий заряд",
-    "description": "Спокойное напоминание подключить питание",
+    "description": "Спокойное нисходящее напоминание подключить питание",
     "category": "device",
     "variants": {
       "10": {
         "file": "battery-low-10.wav",
-        "duration": 1.15,
+        "duration": 1.05,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "battery-low-11.wav",
-        "duration": 1.26,
+        "duration": 1.12,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -282,18 +282,18 @@
   {
     "id": "battery-critical",
     "name": "Критический заряд",
-    "description": "Настойчивый тройной сигнал батареи",
+    "description": "Настойчивые короткие сигналы батареи",
     "category": "device",
     "variants": {
       "10": {
         "file": "battery-critical-10.wav",
-        "duration": 1.46,
+        "duration": 1.3,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "battery-critical-11.wav",
-        "duration": 1.55,
+        "duration": 1.42,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -307,13 +307,13 @@
     "variants": {
       "10": {
         "file": "power-connect-10.wav",
-        "duration": 1.12,
+        "duration": 1.02,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "power-connect-11.wav",
-        "duration": 1.32,
+        "duration": 1.16,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -322,18 +322,18 @@
   {
     "id": "device-connect",
     "name": "Устройство подключено",
-    "description": "Двухнотный отклик USB или Bluetooth",
+    "description": "Классический «дзинь» USB или Bluetooth",
     "category": "device",
     "variants": {
       "10": {
         "file": "device-connect-10.wav",
-        "duration": 0.74,
+        "duration": 0.68,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "device-connect-11.wav",
-        "duration": 0.86,
+        "duration": 0.8,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -347,13 +347,13 @@
     "variants": {
       "10": {
         "file": "device-disconnect-10.wav",
-        "duration": 0.72,
+        "duration": 0.64,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "device-disconnect-11.wav",
-        "duration": 0.84,
+        "duration": 0.76,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -362,18 +362,18 @@
   {
     "id": "print-complete",
     "name": "Печать завершена",
-    "description": "Тихий щелчок и подтверждающий аккорд",
+    "description": "Тихий щелчок и подтверждающий «динь»",
     "category": "device",
     "variants": {
       "10": {
         "file": "print-complete-10.wav",
-        "duration": 1.12,
+        "duration": 1.0,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "print-complete-11.wav",
-        "duration": 1.27,
+        "duration": 1.1,
         "channels": 2,
         "sample_rate": 48000
       }
@@ -382,18 +382,18 @@
   {
     "id": "new-hardware",
     "name": "Новое оборудование",
-    "description": "Волшебное арпеджио обнаружения устройства",
+    "description": "Короткое арпеджио обнаружения устройства",
     "category": "device",
     "variants": {
       "10": {
         "file": "new-hardware-10.wav",
-        "duration": 1.62,
+        "duration": 1.42,
         "channels": 2,
         "sample_rate": 48000
       },
       "11": {
         "file": "new-hardware-11.wav",
-        "duration": 1.82,
+        "duration": 1.6,
         "channels": 2,
         "sample_rate": 48000
       }

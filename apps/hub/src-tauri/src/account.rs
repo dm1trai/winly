@@ -2,8 +2,6 @@
 
 use std::env;
 use std::fs;
-use std::io;
-use std::path::PathBuf;
 use std::process::Command;
 
 use serde::Serialize;
@@ -265,24 +263,64 @@ pub async fn update_account(
     Ok(current_account_state())
 }
 
-/// Снимает автологин OOBE через helper и ставит отметку ~/.config/winly/oobe-done.
+pub fn validate_username(input: &str) -> Result<String, String> {
+    let username = input.trim().to_ascii_lowercase();
+    let bytes = username.as_bytes();
+    let valid = !bytes.is_empty()
+        && bytes.len() <= 32
+        && (bytes[0].is_ascii_lowercase() || bytes[0] == b'_')
+        && bytes
+            .iter()
+            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || *byte == b'_' || *byte == b'-')
+        && username != "root";
+    if valid {
+        Ok(username)
+    } else {
+        Err("Имя пользователя: строчные латинские буквы, цифры, _ и - (до 32 символов), не root".to_string())
+    }
+}
+
+/// Первичная настройка учётной записи в OOBE: создаёт настоящего пользователя
+/// вместо временной учётки установщика, задаёт пароль, имя и имя компьютера.
+#[tauri::command]
+pub async fn oobe_apply_account(
+    app: AppHandle,
+    full_name: String,
+    username: String,
+    hostname: String,
+    password: String,
+) -> Result<AccountState, String> {
+    let full_name = validate_full_name(&full_name)?;
+    let username = validate_username(&username)?;
+    let hostname = validate_hostname(&hostname)?;
+    if password.is_empty() {
+        return Err("Придумайте пароль не короче 8 символов".to_string());
+    }
+    validate_password(&password)?;
+    let payload = serde_json::json!({
+        "fullName": full_name,
+        "username": username,
+        "hostname": hostname,
+        "password": password,
+    });
+    let stdin_data = serde_json::to_string(&payload)
+        .map_err(|err| format!("Не удалось подготовить запрос: {err}"))?;
+    run_blocking("Настройка учётной записи", move || {
+        run_helper(&app, "oobe-account", &[], Some(&stdin_data))
+    })
+    .await?;
+    Ok(current_account_state())
+}
+
+/// Завершает OOBE через helper: снимает временные права и перезапускает SDDM
+/// с автовходом уже под настоящим пользователем.
 #[tauri::command]
 pub async fn finish_oobe(app: AppHandle) -> Result<bool, String> {
     run_blocking("Завершение первичной настройки", move || {
         run_helper(&app, "oobe-complete", &[], None)
     })
     .await?;
-    let dir = PathBuf::from(current_home()).join(".config").join("winly");
-    fs::create_dir_all(&dir)
-        .map_err(|err| format!("Не удалось создать каталог {}: {err}", dir.display()))?;
-    let marker = dir.join("oobe-done");
-    match fs::write(&marker, "done\n") {
-        Ok(()) => Ok(true),
-        Err(err) if err.kind() == io::ErrorKind::NotFound => {
-            Err(format!("Не удалось записать отметку {}: {err}", marker.display()))
-        }
-        Err(err) => Err(format!("Не удалось записать отметку {}: {err}", marker.display())),
-    }
+    Ok(true)
 }
 
 #[cfg(test)]

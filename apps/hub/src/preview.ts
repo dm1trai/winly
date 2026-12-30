@@ -48,7 +48,7 @@ const initialEdition: Edition = params.get("edition") === "10" ? "10" : "11";
 const initialColor: ColorMode = params.get("color") === "light" ? "light" : "dark";
 let previewTheme: ThemeConfig = defaultTheme(initialEdition, initialColor, params.get("accent") || undefined);
 const modeParam = params.get("mode") || "settings";
-const allowedModes: HubMode[] = ["settings", "store", "deb-installer", "installer", "oobe", "terminal"];
+const allowedModes: HubMode[] = ["settings", "store", "deb-installer", "installer", "oobe", "terminal", "askpass"];
 const previewMode: HubMode = allowedModes.includes(modeParam as HubMode) ? (modeParam as HubMode) : "settings";
 const defaultSection = previewMode === "store" ? "store" : previewMode === "settings" ? "appearance" : "";
 const previewSection = params.get("section") || defaultSection;
@@ -97,16 +97,20 @@ let audio: AudioState = {
 
 let display: DisplayState = {
   available: true,
+  virtualMachine: true,
   outputs: [
     {
       name: "HDMI-1",
       connected: true,
+      primary: true,
       currentMode: "1920x1080",
+      currentRefresh: 60,
       modes: [
-        { id: "1920x1080", width: 1920, height: 1080, current: true },
-        { id: "1680x1050", width: 1680, height: 1050, current: false },
-        { id: "1600x900", width: 1600, height: 900, current: false },
-        { id: "1280x720", width: 1280, height: 720, current: false },
+        { id: "1920x1080", width: 1920, height: 1080, refresh: 60, current: true, preferred: true },
+        { id: "1920x1080", width: 1920, height: 1080, refresh: 59.94, current: false, preferred: false },
+        { id: "1680x1050", width: 1680, height: 1050, refresh: 60, current: false, preferred: false },
+        { id: "1600x900", width: 1600, height: 900, refresh: 60, current: false, preferred: false },
+        { id: "1280x720", width: 1280, height: 720, refresh: 60, current: false, preferred: false },
       ],
     },
   ],
@@ -235,7 +239,7 @@ function bannerOutput(): string {
     PROMPT + "fastfetch\r\n",
     "\x1b[38;2;88;200;255m       ◆◆◆\x1b[0m        \x1b[1;38;2;220;232;250mdmitry@winly-pc\x1b[0m\r\n",
     "\x1b[38;2;88;200;255m     ◆◆◆◆◆◆\x1b[0m      \x1b[38;2;138;153;178m───────────────────────────────\x1b[0m\r\n",
-    "\x1b[38;2;88;200;255m   ◆◆◆◆◆◆◆◆\x1b[0m     \x1b[38;2;88;200;255mОС:\x1b[0m      Winly 0.1.0 (Debian 13.8)\r\n",
+    "\x1b[38;2;88;200;255m   ◆◆◆◆◆◆◆◆\x1b[0m     \x1b[38;2;88;200;255mОС:\x1b[0m      Winly 1.0.0 (Debian 13.8)\r\n",
     "\x1b[38;2;88;200;255m  ◆◆◆◆◆◆◆◆◆◆\x1b[0m    \x1b[38;2;88;200;255mЯдро:\x1b[0m    Linux 6.12.57-amd64\r\n",
     "\x1b[38;2;88;200;255m   ◆◆◆◆◆◆◆◆\x1b[0m     \x1b[38;2;88;200;255mШелл:\x1b[0m   Winly Shell · Win11 dark\r\n",
     "\x1b[38;2;88;200;255m     ◆◆◆◆◆◆\x1b[0m      \x1b[38;2;88;200;255mЦП:\x1b[0m     AMD FX-6100 · 6 потоков\r\n",
@@ -256,15 +260,22 @@ export async function previewCall<T>(command: string, args: Record<string, unkno
 
 async function previewCommand(command: string, args: Record<string, unknown>): Promise<unknown> {
   switch (command) {
+    case "set_window_title":
+    case "askpass_submit":
+    case "askpass_cancel":
+      return undefined;
+    case "get_askpass_prompt":
+      return "Введите пароль для выполнения операции";
     case "bootstrap":
       return {
         mode: previewMode,
         section: previewSection,
-        version: "0.1.0",
+        version: "1.0.0",
         user: { name: account.username, fullName: account.fullName, home: "/home/dmitry", isAdmin: true },
         hostname: account.hostname,
         theme: previewTheme,
         live: false,
+        prompt: "Введите пароль для выполнения операции",
       } satisfies Bootstrap;
     case "set_theme": {
       const incoming = (args.theme || {}) as Partial<ThemeConfig>;
@@ -281,7 +292,7 @@ async function previewCommand(command: string, args: Record<string, unknown>): P
       return {
         hostname: account.hostname,
         username: account.username,
-        os: "Winly 0.1.0",
+        os: "Winly 1.0.0",
         kernel: "6.12.57-amd64",
         architecture: "x86_64",
         edition: previewTheme.edition === "11" ? "Winly 11" : "Winly 10",
@@ -418,6 +429,18 @@ async function previewCommand(command: string, args: Record<string, unknown>): P
     }
     case "finish_oobe":
       return true;
+    case "oobe_apply_account": {
+      const fullName = String(args.fullName || "").trim();
+      const username = String(args.username || "").trim().toLowerCase();
+      const hostname = String(args.hostname || "").trim().toLowerCase();
+      const password = String(args.password || "");
+      if (fullName.length < 2) throw new Error("Имя должно содержать минимум 2 символа");
+      if (!/^[a-z_][a-z0-9_-]{0,31}$/.test(username) || username === "root") throw new Error("Некорректное имя пользователя");
+      if (!/^[a-z0-9][a-z0-9-]{1,62}$/.test(hostname)) throw new Error("Некорректное имя компьютера");
+      if (password.length < 8) throw new Error("Пароль должен быть не короче 8 символов");
+      account = { ...account, fullName, hostname, username };
+      return account;
+    }
     case "get_install_summary":
       return {
         efi: false,
@@ -432,14 +455,14 @@ async function previewCommand(command: string, args: Record<string, unknown>): P
         { path: "/dev/sda", name: "sda", sizeBytes: 34359738368, model: "Virtual Disk", transport: "sata", live: false },
       ];
     case "start_install": {
-      const plan = (args.plan || {}) as { disk?: string; edition?: string; colorMode?: string; username?: string };
+      const plan = (args.plan || {}) as { disk?: string; edition?: string; colorMode?: string };
       const stages = [
         ["validate", "Проверка плана установки и целевого диска…", 8],
         ["partition", `Разметка ${plan.disk || "/dev/vda"}: GPT, ESP 512 MiB, ext4…`, 22],
         ["format", "Форматирование FAT32 и ext4, создание swapfile 4 GiB…", 38],
         ["copy", "Копирование системы Winly на целевой диск…", 64],
         ["boot", "Установка загрузчика GRUB и настройка загрузки…", 82],
-        ["finalize", `Создание локальной учётной записи «${plan.username || "dmitry"}» и завершение…`, 96],
+        ["finalize", "Подготовка мастера первого запуска и завершение…", 96],
       ] as const;
       for (const [stage, message, percent] of stages) {
         emit("install-log", { stage, message, percent, level: "info" });
@@ -499,14 +522,22 @@ async function previewCommand(command: string, args: Record<string, unknown>): P
     }
     case "get_display_state":
       return display;
+    case "apply_best_display_mode":
+      return display;
     case "set_display_mode": {
       const output = String(args.output || "");
       const mode = String(args.mode || "");
+      const rate = args.rate == null ? null : Number(args.rate);
       display = {
         ...display,
         outputs: display.outputs.map((item) =>
           item.name === output
-            ? { ...item, currentMode: mode, modes: item.modes.map((m) => ({ ...m, current: m.id === mode })) }
+            ? {
+                ...item,
+                currentMode: mode,
+                currentRefresh: rate,
+                modes: item.modes.map((m) => ({ ...m, current: m.id === mode && (rate == null || Math.abs(m.refresh - rate) < 0.05) })),
+              }
             : item,
         ),
       };
@@ -555,7 +586,7 @@ async function previewCommand(command: string, args: Record<string, unknown>): P
           let out = "\r\n";
           if (cmd === "clear") out = "\x1b[2J\x1b[H";
           else if (cmd === "help") out += "\x1b[38;2;138;153;178mДоступные команды: help, winly-fetch, ls, uname -a, echo, apt, clear\x1b[0m\r\n";
-          else if (cmd === "winly-fetch" || cmd === "fastfetch") out += "\x1b[38;2;88;200;255mWinly 0.1.0\x1b[0m · Debian 13.8 trixie · ядро 6.12.57-amd64 · Shell: Winly Shell\r\n";
+          else if (cmd === "winly-fetch" || cmd === "fastfetch") out += "\x1b[38;2;88;200;255mWinly 1.0.0\x1b[0m · Debian 13.8 trixie · ядро 6.12.57-amd64 · Shell: Winly Shell\r\n";
           else if (cmd === "ls" || cmd === "ls -la") out += "\x1b[38;2;95;153;255mDesktop\x1b[0m  \x1b[38;2;95;153;255mDocuments\x1b[0m  \x1b[38;2;95;153;255mDownloads\x1b[0m  \x1b[38;2;95;153;255mProjects\x1b[0m  \x1b[38;2;138;153;178mREADME.md\x1b[0m\r\n";
           else if (cmd === "uname -a") out += "Linux winly-pc 6.12.57-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.117-1 x86_64 GNU/Linux\r\n";
           else if (cmd.startsWith("echo ")) out += cmd.slice(5) + "\r\n";

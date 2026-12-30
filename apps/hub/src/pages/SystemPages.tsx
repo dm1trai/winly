@@ -38,25 +38,68 @@ function Loading({ text }: { text: string }) {
 /*  Экран                                                                     */
 /* -------------------------------------------------------------------------- */
 
+function refreshLabel(refresh: number): string {
+  if (!refresh) return "";
+  const rounded = Math.round(refresh);
+  if (Math.abs(refresh - rounded) < 0.05) return `${rounded} Гц`;
+  return `${refresh.toFixed(1).replace(".", ",")} Гц`;
+}
+
+function modeKey(mode: { id: string; refresh: number }): string {
+  return `${mode.id}@${mode.refresh.toFixed(2)}`;
+}
+
+function currentKey(output: DisplayOutput): string {
+  if (!output.currentMode) return "";
+  if (output.currentRefresh != null) return `${output.currentMode}@${output.currentRefresh.toFixed(2)}`;
+  const found = output.modes.find((mode) => mode.current && mode.id === output.currentMode);
+  return found ? modeKey(found) : output.currentMode;
+}
+
+interface PendingMode {
+  previousId: string;
+  previousRate: number | null;
+  countdown: number;
+}
+
+const REVERT_SECONDS = 15;
+
 function DisplayOutputCard({ output, onChanged }: { output: DisplayOutput; onChanged: (next: DisplayState) => void }) {
-  const [selected, setSelected] = useState(output.currentMode || output.modes[0]?.id || "");
+  const [selected, setSelected] = useState(currentKey(output) || (output.modes[0] ? modeKey(output.modes[0]) : ""));
   const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<PendingMode | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    setSelected(output.currentMode || output.modes[0]?.id || "");
-  }, [output.currentMode, output.modes]);
+    setSelected(currentKey(output) || (output.modes[0] ? modeKey(output.modes[0]) : ""));
+  }, [output.currentMode, output.currentRefresh, output.modes]);
+
+  const sortedModes = [...output.modes].sort(
+    (a, b) => b.width - a.width || b.height - a.height || b.refresh - a.refresh,
+  );
 
   const apply = async () => {
-    if (busy || !selected || selected === output.currentMode) return;
+    if (busy || pending || !selected) return;
+    const chosen = output.modes.find((mode) => modeKey(mode) === selected);
+    if (!chosen || selected === currentKey(output)) return;
+    const previousId = output.currentMode;
+    const previousRate = output.currentRefresh;
     setBusy(true);
     setError(null);
     setMessage(null);
     try {
-      const next = await call<DisplayState>("set_display_mode", { output: output.name, mode: selected });
+      const next = await call<DisplayState>("set_display_mode", {
+        output: output.name,
+        mode: chosen.id,
+        rate: chosen.refresh > 0 ? chosen.refresh : null,
+      });
       onChanged(next);
-      setMessage(`Режим ${selected} применён к ${output.name}`);
+      if (previousId) {
+        setPending({ previousId, previousRate, countdown: REVERT_SECONDS });
+      } else {
+        setMessage(`Режим ${chosen.width} × ${chosen.height} применён`);
+      }
     } catch (reason) {
       setError(errorText(reason));
     } finally {
@@ -64,28 +107,91 @@ function DisplayOutputCard({ output, onChanged }: { output: DisplayOutput; onCha
     }
   };
 
+  const revert = async (current: PendingMode) => {
+    setBusy(true);
+    try {
+      const next = await call<DisplayState>("set_display_mode", {
+        output: output.name,
+        mode: current.previousId,
+        rate: current.previousRate && current.previousRate > 0 ? current.previousRate : null,
+      });
+      onChanged(next);
+      setMessage("Восстановлен предыдущий режим");
+    } catch (reason) {
+      setError(errorText(reason));
+    } finally {
+      setPending(null);
+      setBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!pending || busy) return;
+    if (pending.countdown <= 0) {
+      void revert(pending);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setPending((value) => (value ? { ...value, countdown: value.countdown - 1 } : value));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pending, busy]);
+
+  const keep = () => {
+    setPending(null);
+    setMessage("Режим сохранён");
+  };
+
+  const currentLabel = output.currentMode
+    ? `${output.currentMode.replace("x", " × ")}${output.currentRefresh ? `, ${refreshLabel(output.currentRefresh)}` : ""}`
+    : "не определено";
+
   return (
     <div className="display-card">
       <div className="display-card-head">
         <span className="settings-icon-box"><Glyph name="monitor" size={20} /></span>
         <div>
-          <strong>{output.name}</strong>
-          <small>Подключён · текущее разрешение {output.currentMode || "не определено"}</small>
+          <strong>{output.name}{output.primary ? " · основной" : ""}</strong>
+          <small>Подключён · текущее разрешение {currentLabel}</small>
         </div>
       </div>
       <div className="display-controls">
-        <label htmlFor={`display-${output.name}`}>Разрешение</label>
-        <select id={`display-${output.name}`} value={selected} disabled={busy || output.modes.length === 0} onChange={(event) => setSelected(event.target.value)}>
-          {output.modes.map((mode) => (
-            <option key={mode.id} value={mode.id}>
-              {mode.width} × {mode.height}{mode.current ? " — текущее" : ""}
+        <label htmlFor={`display-${output.name}`}>Разрешение и частота</label>
+        <select
+          id={`display-${output.name}`}
+          value={selected}
+          disabled={busy || Boolean(pending) || output.modes.length === 0}
+          onChange={(event) => setSelected(event.target.value)}
+        >
+          {sortedModes.map((mode) => (
+            <option key={modeKey(mode)} value={modeKey(mode)}>
+              {mode.width} × {mode.height}{mode.refresh ? `, ${refreshLabel(mode.refresh)}` : ""}
+              {mode.preferred ? " · рекомендуется" : ""}{mode.current ? " — текущее" : ""}
             </option>
           ))}
         </select>
-        <button type="button" className="hub-button primary" disabled={busy || !selected || selected === output.currentMode} onClick={apply}>
+        <button
+          type="button"
+          className="hub-button primary"
+          disabled={busy || Boolean(pending) || !selected || selected === currentKey(output)}
+          onClick={apply}
+        >
           {busy ? "Применение…" : "Применить"}
         </button>
       </div>
+      {pending && (
+        <div className="display-confirm" role="alertdialog" aria-label="Подтверждение режима">
+          <div>
+            <strong>Оставить новый режим?</strong>
+            <small>Если изображение пропало или стало неудобным, режим вернётся сам через {pending.countdown} с.</small>
+          </div>
+          <div className="display-confirm-actions">
+            <button type="button" className="hub-button primary" onClick={keep} disabled={busy}>Оставить</button>
+            <button type="button" className="hub-button secondary" onClick={() => void revert(pending)} disabled={busy}>Вернуть</button>
+          </div>
+        </div>
+      )}
       {error && <Alert kind="error">{error}</Alert>}
       {message && !error && <Alert kind="success">{message}</Alert>}
     </div>
@@ -97,6 +203,8 @@ export function DisplayPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [busyAuto, setBusyAuto] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -117,6 +225,22 @@ export function DisplayPage() {
     };
   }, [attempt]);
 
+  const applyBest = async () => {
+    if (busyAuto) return;
+    setBusyAuto(true);
+    setError(null);
+    setMessage(null);
+    try {
+      const next = await call<DisplayState>("apply_best_display_mode");
+      setState(next);
+      setMessage(next.virtualMachine ? "Применено разрешение для виртуальной машины — 1920 × 1080" : "Применено максимальное доступное разрешение");
+    } catch (reason) {
+      setError(errorText(reason));
+    } finally {
+      setBusyAuto(false);
+    }
+  };
+
   const connected = state?.outputs.filter((output) => output.connected) ?? [];
   return (
     <div className="settings-page">
@@ -124,11 +248,19 @@ export function DisplayPage() {
         <div className="settings-card-head">
           <div>
             <h2>Дисплеи</h2>
-            <p>Разрешение и активные видеовыходы X11. Изменения применяются сразу.</p>
+            <p>
+              Разрешение и частота обновления. После применения у вас есть {REVERT_SECONDS} секунд, чтобы подтвердить режим.
+              {state ? (state.virtualMachine ? " Обнаружена виртуальная машина: рекомендуется 1920 × 1080." : " Реальное железо: рекомендуется максимальное разрешение.") : ""}
+            </p>
           </div>
-          <button type="button" className="hub-button secondary" onClick={() => setAttempt((value) => value + 1)} disabled={loading}>
-            <Glyph name="update" size={15} /> Обновить
-          </button>
+          <div className="display-head-actions">
+            <button type="button" className="hub-button secondary" onClick={() => void applyBest()} disabled={loading || busyAuto || !state?.available}>
+              <Glyph name="bolt" size={15} /> {busyAuto ? "Применение…" : "Рекомендуемый режим"}
+            </button>
+            <button type="button" className="hub-button secondary" onClick={() => setAttempt((value) => value + 1)} disabled={loading}>
+              <Glyph name="update" size={15} /> Обновить
+            </button>
+          </div>
         </div>
         {loading ? (
           <Loading text="Опрос видеовыходов…" />
@@ -143,6 +275,7 @@ export function DisplayPage() {
           <div className="settings-empty">Подключённые дисплеи не найдены.</div>
         ) : (
           <div className="display-list">
+            {message && <Alert kind="success">{message}</Alert>}
             {connected.map((output) => (
               <DisplayOutputCard
                 key={output.name}
@@ -515,7 +648,7 @@ export function AboutPage() {
         <div>
           <span className="about-eyebrow">Дистрибутив на базе Debian</span>
           <h2>Winly {info.edition.replace("Winly ", "")}</h2>
-          <p>Версия 0.1.0 · {info.base} · {info.edition}</p>
+          <p>Версия 1.0.0 · {info.base} · {info.edition}</p>
         </div>
       </section>
       <section className="settings-card">

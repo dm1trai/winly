@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Winly X11 session: KWin + custom Electron shell + session helpers.
+# Winly X11 session.
+#  * Live: запускает только полноэкранный установщик (без рабочего стола и панели).
+#  * Установленная система: при первом запуске — OOBE, затем обычная оболочка.
 if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ "${WINLY_SESSION_INNER:-0}" != "1" ]; then
     export WINLY_SESSION_INNER=1
     exec dbus-run-session -- "$0" "$@"
@@ -17,8 +19,11 @@ LOG="$HOME/.cache/winly-session.log"
 exec >>"$LOG" 2>&1
 echo "=== Winly session $(date -u +%FT%TZ) ==="
 
-PRODUCT="$(cat /sys/class/dmi/id/product_name 2>/dev/null || true)"
-if [ "${WINLY_SOFTWARE_RENDERING:-0}" = "1" ] || echo "$PRODUCT" | grep -Eqi 'QEMU|KVM|VirtualBox|VMware|Bochs|Standard PC'; then
+LIVE=0
+if [ -e /run/live/medium ]; then LIVE=1; fi
+
+PRODUCT="$(cat /sys/class/dmi/id/product_name /sys/class/dmi/id/sys_vendor /sys/class/dmi/id/board_vendor 2>/dev/null || true)"
+if [ "${WINLY_SOFTWARE_RENDERING:-0}" = "1" ] || echo "$PRODUCT" | grep -Eqi 'QEMU|KVM|VirtualBox|VMware|Bochs|Standard PC|Virtual Machine'; then
     export WINLY_SOFTWARE_RENDERING=1
     export LIBGL_ALWAYS_SOFTWARE=1
     export WEBKIT_DISABLE_DMABUF_RENDERER=1
@@ -54,6 +59,44 @@ if command -v lxpolkit >/dev/null 2>&1; then
 fi
 systemctl --user start pipewire wireplumber pipewire-pulse >/dev/null 2>&1 &
 
+# Разрешение: в live — максимальное (в ВМ 1920x1080), в установленной системе — один раз при первом входе.
+if [ -x /usr/lib/winly/winly-display-autoconf ]; then
+    if [ "$LIVE" = "1" ]; then
+        /usr/lib/winly/winly-display-autoconf || true
+    elif [ ! -f "$HOME/.local/share/winly/display-inited" ]; then
+        /usr/lib/winly/winly-display-autoconf --first-run || true
+    fi
+fi
+
+# Live-режим: только установщик на весь экран. Если его закрыть — запускаем снова.
+if [ "$LIVE" = "1" ]; then
+    echo "live mode: starting installer only"
+    while true; do
+        if [ -x /usr/bin/winly-hub ]; then
+            /usr/bin/winly-hub --mode installer
+        else
+            echo "ERROR: /usr/bin/winly-hub is missing"
+            sleep 5
+        fi
+        sleep 2
+    done
+fi
+
+# Первый запуск установленной системы: OOBE до появления рабочего стола.
+# OOBE сам перезапускает SDDM и автовходит уже под настоящим пользователем.
+if [ ! -f "$HOME/.config/winly/oobe-done" ]; then
+    echo "first boot: starting OOBE"
+    while true; do
+        if [ -x /usr/bin/winly-hub ]; then
+            /usr/bin/winly-hub --mode oobe
+        else
+            echo "ERROR: /usr/bin/winly-hub is missing"
+            sleep 5
+        fi
+        sleep 2
+    done
+fi
+
 SHELL_PID=""
 if [ -x /usr/bin/winly-shell ]; then
     /usr/bin/winly-shell &
@@ -63,19 +106,9 @@ else
     echo "ERROR: /usr/bin/winly-shell is missing"
 fi
 
-# First-run helpers. Live media launches the installer; installed system launches OOBE once.
-(
-    sleep 2.5
-    if [ -e /run/live/medium ]; then
-        if [ -x /usr/bin/winly-hub ]; then /usr/bin/winly-hub --mode installer & fi
-    elif [ ! -f "$HOME/.config/winly/oobe-done" ]; then
-        if [ -x /usr/bin/winly-hub ]; then /usr/bin/winly-hub --mode oobe & fi
-    fi
-) &
-
 if [ -n "$SHELL_PID" ]; then
     wait "$SHELL_PID"
 else
-    # Keep the session alive so SDDM/logind does not immediately end it.
+    # Keep the session alive so SDDM/logind do not immediately end it.
     while true; do sleep 3600; done
 fi

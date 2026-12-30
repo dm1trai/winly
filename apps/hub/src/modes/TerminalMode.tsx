@@ -723,8 +723,8 @@ export function TerminalMode({ bootstrap, theme }: ModeProps) {
               draggable={false}
             />
             <div className="tm-brand-text">
-              <h1 className="tm-brand-name">Winly Terminal</h1>
-              <p className="tm-brand-sub">Debian 13.8 · bash · PTY</p>
+              <h1 className="tm-brand-name">Терминал</h1>
+              <p className="tm-brand-sub">Command Prompt · PowerShell · bash</p>
             </div>
           </div>
           <span className="tm-topbar-spacer" />

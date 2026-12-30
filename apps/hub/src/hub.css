@@ -2147,3 +2147,367 @@ button:disabled {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   Winly 1.0: отдельное окно «Магазин приложений»
+   ========================================================================== */
+
+.store-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: var(--text);
+}
+
+.store-topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 12px 24px;
+  background: var(--sidebar-bg);
+  border-bottom: 1px solid var(--stroke);
+  backdrop-filter: blur(24px);
+}
+
+.store-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.store-brand img {
+  border-radius: 8px;
+  flex: none;
+}
+
+.store-brand strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.store-brand small {
+  display: block;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.store-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--hover);
+  flex: none;
+}
+
+.store-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 6px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.store-tab:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.store-tab.active {
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
+.hub-root.mode-dark .store-tab.active {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.store-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* ==========================================================================
+   Winly 1.0: подтверждение режима экрана
+   ========================================================================== */
+
+.display-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.display-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(var(--accent-rgb) / 0.45);
+  border-radius: 8px;
+  background: rgba(var(--accent-rgb) / 0.1);
+  color: var(--text);
+}
+
+.display-confirm strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.display-confirm small {
+  display: block;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.display-confirm-actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+
+/* ==========================================================================
+   Winly 1.0: окно «Контроль учётных записей» (askpass для sudo)
+   ========================================================================== */
+
+.hub-root.app-askpass {
+  --text: #f2f5fa;
+  --text-2: #bcc7da;
+  --muted: #90a1bd;
+  --surface-2: #1a2438;
+  --card: rgba(255, 255, 255, 0.08);
+  --card-hover: rgba(255, 255, 255, 0.14);
+  --stroke: rgba(255, 255, 255, 0.12);
+  --stroke-strong: rgba(255, 255, 255, 0.24);
+  --hover: rgba(255, 255, 255, 0.08);
+  --accent-text: #8fd4ff;
+  color: var(--text);
+  background: linear-gradient(160deg, #0b1322 0%, #111d33 55%, #0d1729 100%) !important;
+  display: grid;
+  place-items: stretch;
+}
+
+.hub-root.app-askpass .hub-button.secondary {
+  border-color: var(--stroke-strong);
+  background: var(--card);
+  color: var(--text);
+}
+
+/* Аватары: тёмный градиент + белая буква — читается в обеих темах. */
+.hub-root .settings-avatar,
+.hub-root .account-avatar-lg {
+  background: linear-gradient(135deg, #0f6cbd 0%, #3f4fc9 100%);
+  color: #ffffff;
+}
+
+.hub-root.app-askpass .hub-button.primary {
+  background: #0f6cbd;
+  color: #ffffff;
+}
+
+.askpass-window {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 22px 24px 20px;
+  gap: 16px;
+  color: var(--text);
+}
+
+.askpass-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.askpass-shield {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #2a8ae0, #0f5fb0);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.askpass-head h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: #f5f8fd;
+  letter-spacing: -0.01em;
+}
+
+.askpass-head p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.askpass-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+.askpass-prompt {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.askpass-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.hub-root.app-askpass .askpass-field input {
+  width: 100%;
+  height: 38px;
+  padding: 0 40px 0 12px;
+  border: 1px solid var(--stroke-strong);
+  border-radius: 6px;
+  background: #0c1526;
+  color: #f5f8fd;
+  -webkit-text-fill-color: #f5f8fd;
+  font-size: 14px;
+  outline: none;
+}
+
+.hub-root.app-askpass .askpass-field input:focus {
+  border-color: #4cc2ff;
+  box-shadow: 0 0 0 2px rgba(76, 194, 255, 0.28);
+}
+
+.hub-root.app-askpass .askpass-field input::placeholder {
+  color: #7f90ab;
+  -webkit-text-fill-color: #7f90ab;
+}
+
+.askpass-reveal {
+  position: absolute;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  color: var(--text-2);
+}
+
+.askpass-reveal:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.askpass-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffb4b4;
+  font-size: 12.5px;
+}
+
+.askpass-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.hub-root.askpass-boot {
+  background: #0b1322;
+}
+
+/* ==========================================================================
+   Winly 1.0: защита от «белого на белом» и «чёрного на чёрном»
+   ========================================================================== */
+
+.hub-root.mode-dark {
+  color-scheme: dark;
+}
+
+.hub-root.mode-light {
+  color-scheme: light;
+}
+
+.hub-root input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+.hub-root select,
+.hub-root textarea {
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--accent-text);
+  background-color: var(--surface-2);
+}
+
+.hub-root input::placeholder,
+.hub-root textarea::placeholder {
+  color: var(--muted);
+  -webkit-text-fill-color: var(--muted);
+  opacity: 0.9;
+}
+
+.hub-root select option {
+  color: #1b1b1f;
+  background: #ffffff;
+}
+
+.hub-root.mode-dark select option {
+  color: #f3f3f5;
+  background: #26262b;
+}
+
+.hub-root input:disabled,
+.hub-root select:disabled,
+.hub-root textarea:disabled {
+  color: var(--text-2);
+  -webkit-text-fill-color: var(--text-2);
+  opacity: 0.72;
+}
+
+.hub-root input:-webkit-autofill,
+.hub-root input:-webkit-autofill:hover,
+.hub-root input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text);
+  transition: background-color 9999s ease-out 0s;
+}
+
+.hub-root .settings-card,
+.hub-root .settings-side,
+.hub-root .settings-main,
+.hub-root .settings-content {
+  color: var(--text);
+}
+
+.hub-root .settings-card p,
+.hub-root .settings-card small,
+.hub-root .oobe-card p,
+.hub-root .oobe-card small {
+  color: var(--text-2);
+}

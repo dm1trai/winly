@@ -1,0 +1,46 @@
+title-text: ""
+desktop-image: "background.png"
+desktop-image-scale-method: "stretch"
+terminal-font: "DejaVu Sans Mono Regular 16"
+
++ boot_menu {
+    left = 34%
+    top = 42%
+    width = 32%
+    height = 34%
+    item_height = 54
+    item_padding = 12
+    item_spacing = 10
+    item_color = "#b7c7dd"
+    selected_item_color = "#ffffff"
+    item_font = "DejaVu Sans Regular 24"
+    selected_item_font = "DejaVu Sans Bold 24"
+    icon_width = 0
+    icon_height = 0
+    item_icon_space = 0
+    scrollbar = false
+}
+
++ label {
+    left = 0
+    top = 84%
+    width = 100%
+    align = "center"
+    color = "#7890b0"
+    font = "DejaVu Sans Regular 16"
+    text = "Winly Installer · Debian 13.8 · ↑ ↓ выбор, Enter — запуск"
+}
+
++ progress_bar {
+    id = "__timeout__"
+    left = 34%
+    top = 89%
+    width = 32%
+    height = 8
+    fg_color = "#35d6c0"
+    bg_color = "#17283a"
+    border_color = "#17283a"
+    text_color = "#7890b0"
+    font = "DejaVu Sans Regular 16"
+    text = "@TIMEOUT_NOTIFICATION_SHORT@"
+}
