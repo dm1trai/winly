@@ -523,7 +523,7 @@ fn apply_hostname(hostname: &str) -> Outcome {
 
     // hostnamectl не критичен: постоянные файлы уже записаны, ядро обновляем с запасным вариантом.
     let hostnamectl_ok = base_command("hostnamectl")
-        .args(["set-hostname", hostname.as_str()])
+        .args(["set-hostname", hostname])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -535,7 +535,7 @@ fn apply_hostname(hostname: &str) -> Outcome {
         .unwrap_or_default();
     if !hostnamectl_ok || kernel_hostname.as_str() != hostname {
         let _ = base_command("hostname")
-            .arg(hostname.as_str())
+            .arg(hostname)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
